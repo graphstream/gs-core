@@ -228,6 +228,8 @@ public class FileSinkGEXF extends FileSinkBase {
 					stream.writeAttribute("id", e.getId());
 					stream.writeAttribute("source", e.getSourceNode().getId());
 					stream.writeAttribute("target", e.getTargetNode().getId());
+					if (e.isDirected())
+						stream.writeAttribute("type", "directed");
 
 					if (e.getAttributeCount() > 0) {
 						startElement(stream, "attvalues");
@@ -313,6 +315,8 @@ public class FileSinkGEXF extends FileSinkBase {
 				stream.writeAttribute("id", edgeId);
 				stream.writeAttribute("source", data.getSource());
 				stream.writeAttribute("target", data.getTarget());
+				if (data.isDirected())
+					stream.writeAttribute("type", "directed");
 
 				CumulativeAttributes attr = graphSpells.getEdgeAttributes(edgeId);
 
