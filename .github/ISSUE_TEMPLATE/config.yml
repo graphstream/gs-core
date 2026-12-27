@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question / help using GraphStream
+    url: https://github.com/graphstream/gs-core/discussions/categories/q-a
+    about: Usage questions ("how do I...?") go to Discussions (Q&A), where answers stay searchable.
+  - name: Bug in the Swing viewer (gs-ui-swing)
+    url: https://github.com/graphstream/gs-ui-swing/issues
+    about: Rendering, mouse or camera problems with the Swing viewer.
+  - name: Bug in the JavaFX viewer (gs-ui-javafx)
+    url: https://github.com/graphstream/gs-ui-javafx/issues
+    about: Rendering, mouse or camera problems with the JavaFX viewer.
+  - name: Documentation
+    url: https://graphstream-project.org/doc/
+    about: Tutorials, FAQ and CSS reference.
