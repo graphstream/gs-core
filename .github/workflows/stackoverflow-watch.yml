@@ -1,0 +1,29 @@
+name: Stack Overflow watch
+
+# Every Monday, open an issue listing the Stack Overflow questions tagged
+# "graphstream" asked during the past week. No issue is opened when there is none.
+on:
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch new questions and open an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          count=$(python3 .github/scripts/so_watch.py body.md)
+          echo "New questions: $count"
+          if [ "$count" -eq 0 ]; then exit 0; fi
+          gh label create stackoverflow-watch --color C5DEF5 \
+            --description "Weekly Stack Overflow watch" --force
+          gh issue create --label stackoverflow-watch --body-file body.md \
+            --title "Stack Overflow watch — week of $(date +%Y-%m-%d)"
