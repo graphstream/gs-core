@@ -10,6 +10,8 @@ Check out the Website <http://www.graphstream-project.org/> for more information
 
 ## Installing GraphStream
 
+**Requirements:** GraphStream 2.1 and later require **Java 11** or newer. Version 2.0 still runs on Java 8.
+
 The release comes with a pre-packaged jar file named gs-core.jar that contains the GraphStream classes. To start using GraphStream, simply put it in your class path. You can download GraphStream on the [github releases pages](https://github.com/graphstream/gs-core/releases), or on the website <http://www.graphstream-project.org/>.
 
 Maven users may include major releases of `gs-core` as a dependency:
