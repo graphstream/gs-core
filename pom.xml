@@ -191,8 +191,7 @@
 			<plugin>
 				<artifactId>maven-compiler-plugin</artifactId>
 				<configuration>
-					<source>1.8</source>
-					<target>1.8</target>
+					<release>11</release>
 				</configuration>
 				<version>3.6.2</version>
 			</plugin>
@@ -237,7 +236,7 @@
 					<nonavbar>false</nonavbar>
 					<notree>false</notree>
 					<show>public</show>
-					<source>1.8</source>
+					<source>11</source>
 					<splitindex>true</splitindex>
 					<use>true</use>
 					<version>true</version>
