@@ -1,7 +1,7 @@
 # GraphStream
 
 
-[![Build Status](https://travis-ci.org/graphstream/gs-core.svg?branch=dev)](https://travis-ci.org/graphstream/gs-core)
+[![CI](https://github.com/graphstream/gs-core/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/graphstream/gs-core/actions/workflows/ci.yml)
 
 The GraphStream project is a java library that provides an API to model,
 analyze and visualize graphs and dynamic graphs.
