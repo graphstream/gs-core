@@ -591,7 +591,7 @@ public class StyleGroup extends Style implements Iterable<Element> {
 	 * @return The removed renderer or null if not found.
 	 */
 	public SwingElementRenderer removeRenderer(String id) {
-		return renderers.remove(id);
+		return renderers == null ? null : renderers.remove(id);
 	}
 
 	@Override
