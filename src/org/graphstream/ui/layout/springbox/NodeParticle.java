@@ -33,6 +33,7 @@
  */
 package org.graphstream.ui.layout.springbox;
 
+import java.nio.charset.StandardCharsets;
 import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -147,7 +148,7 @@ public abstract class NodeParticle extends Particle {
 	protected void createDebug() {
 		if (box.outputNodeStats) {
 			try {
-				out = new PrintStream(new FileOutputStream("out" + getId() + ".data"));
+				out = new PrintStream(new FileOutputStream("out" + getId() + ".data"), true, StandardCharsets.UTF_8);
 			} catch (Exception e) {
 				e.printStackTrace();
 				System.exit(1);

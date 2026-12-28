@@ -55,6 +55,19 @@ import org.graphstream.stream.Sink;
  * conveying the dynamics of the graph correctly.</li>
  * </ul>
  * </p>
+ * 
+ * <p>
+ * Text files are always written in UTF-8, whatever the default charset of the
+ * JVM, when given as a file name or an output stream. To write in another
+ * encoding, open the writer yourself and use {@link #writeAll(Graph, Writer)}
+ * or {@link #begin(Writer)}:
+ * </p>
+ * 
+ * <pre>
+ * try (Writer w = Files.newBufferedWriter(Paths.get("graph.dgs"), StandardCharsets.ISO_8859_1)) {
+ * 	sink.writeAll(graph, w);
+ * }
+ * </pre>
  */
 public interface FileSink extends Sink {
 	/**

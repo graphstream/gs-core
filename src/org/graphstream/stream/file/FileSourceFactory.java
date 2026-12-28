@@ -33,6 +33,7 @@
  */
 package org.graphstream.stream.file;
 
+import java.nio.charset.StandardCharsets;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
@@ -186,7 +187,7 @@ public class FileSourceFactory {
 	}
 
 	public static String getXMLRootElement(String fileName) throws IOException {
-		FileReader stream = new FileReader(fileName);
+		FileReader stream = new FileReader(fileName, StandardCharsets.UTF_8);
 		XMLEventReader reader;
 		XMLEvent e;
 		String root;

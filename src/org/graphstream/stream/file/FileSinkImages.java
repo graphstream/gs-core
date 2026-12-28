@@ -33,6 +33,7 @@
  */
 package org.graphstream.stream.file;
 
+import java.nio.charset.StandardCharsets;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileReader;
@@ -1197,7 +1198,7 @@ public abstract class FileSinkImages implements FileSink {
 			File test = new File(stylesheet);
 
 			if (test.exists()) {
-				FileReader in = new FileReader(test);
+				FileReader in = new FileReader(test, StandardCharsets.UTF_8);
 				char[] buffer = new char[128];
 				String content = "";
 

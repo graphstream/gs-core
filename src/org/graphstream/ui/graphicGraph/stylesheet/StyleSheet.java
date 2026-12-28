@@ -34,6 +34,7 @@
  */
 package org.graphstream.ui.graphicGraph.stylesheet;
 
+import java.nio.charset.StandardCharsets;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -395,7 +396,7 @@ public class StyleSheet {
 	 *             For any kind of I/O error or parse error.
 	 */
 	public void parseFromFile(String fileName) throws IOException {
-		parse(new InputStreamReader(new BufferedInputStream(new FileInputStream(fileName))));
+		parse(new InputStreamReader(new BufferedInputStream(new FileInputStream(fileName)), StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -421,7 +422,7 @@ public class StyleSheet {
 				u = new URL(url);
 		}
 
-		parse(new InputStreamReader(u.openStream()));
+		parse(new InputStreamReader(u.openStream(), StandardCharsets.UTF_8));
 	}
 
 	/**

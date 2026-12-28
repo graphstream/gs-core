@@ -68,6 +68,19 @@ import org.graphstream.stream.Source;
  * provide both the readAll() and begin()/nextEvents()/end() methods. The later
  * must read one graph modification at a time.
  * </p>
+ * 
+ * <p>
+ * Text files are always decoded as UTF-8, whatever the default charset of the
+ * JVM, when given as a file name, an URL or an input stream. To read a file in
+ * another encoding, open the reader yourself and use {@link #readAll(Reader)}
+ * or {@link #begin(Reader)}:
+ * </p>
+ * 
+ * <pre>
+ * try (Reader r = Files.newBufferedReader(Paths.get("graph.dgs"), StandardCharsets.ISO_8859_1)) {
+ * 	source.readAll(r);
+ * }
+ * </pre>
  */
 public interface FileSource extends Source {
 	/**

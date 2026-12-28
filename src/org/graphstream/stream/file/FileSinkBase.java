@@ -33,6 +33,9 @@
  */
 package org.graphstream.stream.file;
 
+import java.io.OutputStreamWriter;
+import java.io.BufferedWriter;
+import java.nio.charset.StandardCharsets;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintWriter;
@@ -225,8 +228,8 @@ public abstract class FileSinkBase implements FileSink {
 	protected abstract void outputEndOfFile() throws IOException;
 
 	/**
-	 * Create a a writer from a file name. Override this method if the default
-	 * PrintWriter does not suits your needs. This method is called by
+	 * Create a a writer from a file name, encoded in UTF-8. Override this method
+	 * if the default PrintWriter does not suits your needs. This method is called by
 	 * {@link #begin(String)} and {@link #writeAll(Graph, String)}.
 	 *
 	 * @param fileName
@@ -236,12 +239,12 @@ public abstract class FileSinkBase implements FileSink {
 	 *             If any I/O error occurs.
 	 */
 	protected Writer createWriter(String fileName) throws IOException {
-		return new PrintWriter(fileName);
+		return new PrintWriter(fileName, StandardCharsets.UTF_8);
 	}
 
 	/**
-	 * Create a writer from an existing output stream. Override this method if the
-	 * default PrintWriter does not suits your needs. This method is called by
+	 * Create a writer from an existing output stream, encoded in UTF-8. Override
+	 * this method if the default PrintWriter does not suits your needs. This method is called by
 	 * {@link #begin(OutputStream)} and {@link #writeAll(Graph, OutputStream)}. This
 	 * method does not create an output stream if the given stream is already
 	 * instance of PrintStream.
@@ -253,7 +256,7 @@ public abstract class FileSinkBase implements FileSink {
 	 *             If any I/O error occurs.
 	 */
 	protected Writer createWriter(OutputStream stream) throws IOException {
-		return new PrintWriter(stream);
+		return new PrintWriter(new BufferedWriter(new OutputStreamWriter(stream, StandardCharsets.UTF_8)));
 	}
 
 	/**

@@ -31,6 +31,7 @@
  */
 package org.graphstream.stream.file;
 
+import java.nio.charset.StandardCharsets;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -56,7 +57,7 @@ public class FileSinkGEXF2 extends PipeBase implements FileSink {
 	Context currentContext;
 
 	Context createContext(String fileName) throws IOException {
-		FileWriter w = new FileWriter(fileName);
+		Writer w = new FileWriter(fileName, StandardCharsets.UTF_8);
 		Context ctx = createContext(w);
 		ctx.closeStreamAtEnd = true;
 
@@ -64,7 +65,7 @@ public class FileSinkGEXF2 extends PipeBase implements FileSink {
 	}
 
 	Context createContext(OutputStream output) throws IOException {
-		OutputStreamWriter w = new OutputStreamWriter(output);
+		OutputStreamWriter w = new OutputStreamWriter(output, StandardCharsets.UTF_8);
 		return createContext(w);
 	}
 
