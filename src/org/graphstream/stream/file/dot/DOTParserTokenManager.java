@@ -393,7 +393,9 @@ public class DOTParserTokenManager implements DOTParserConstants {
 		return jjMoveNfa_0(state, pos + 1);
 	}
 
-	static final long[] jjbitVec0 = { 0x0L, 0x0L, 0xffffffffffffffffL, 0xffffffffffffffffL };
+	static final long[] jjbitVec0 = { 0xfffffffffffffffeL, 0xffffffffffffffffL, 0xffffffffffffffffL,
+			0xffffffffffffffffL };
+	static final long[] jjbitVec2 = { 0x0L, 0x0L, 0xffffffffffffffffL, 0xffffffffffffffffL };
 
 	private int jjMoveNfa_0(int startState, int curPos) {
 		int startsAt = 0;
@@ -570,33 +572,36 @@ public class DOTParserTokenManager implements DOTParserConstants {
 					}
 				} while (i != startsAt);
 			} else {
+				int hiByte = (int) (curChar >> 8);
+				int i1 = hiByte >> 6;
+				long l1 = 1L << (hiByte & 077);
 				int i2 = (curChar & 0xff) >> 6;
 				long l2 = 1L << (curChar & 077);
 				do {
 					switch (jjstateSet[--i]) {
 					case 0:
 					case 16:
-						if ((jjbitVec0[i2] & l2) == 0L)
+						if (!jjCanMove_0(hiByte, i1, i2, l1, l2))
 							break;
 						if (kind > 26)
 							kind = 26;
 						jjCheckNAdd(16);
 						break;
 					case 1:
-						if ((jjbitVec0[i2] & l2) != 0L)
+						if (jjCanMove_0(hiByte, i1, i2, l1, l2))
 							jjAddStates(10, 11);
 						break;
 					case 8:
-						if ((jjbitVec0[i2] & l2) != 0L)
+						if (jjCanMove_0(hiByte, i1, i2, l1, l2))
 							jjAddStates(2, 4);
 						break;
 					case 13:
-						if ((jjbitVec0[i2] & l2) != 0L)
+						if (jjCanMove_0(hiByte, i1, i2, l1, l2))
 							jjAddStates(12, 13);
 						break;
 					case 22:
 					case 24:
-						if ((jjbitVec0[i2] & l2) != 0L)
+						if (jjCanMove_0(hiByte, i1, i2, l1, l2))
 							jjCheckNAddStates(7, 9);
 						break;
 					default:
@@ -617,6 +622,17 @@ public class DOTParserTokenManager implements DOTParserConstants {
 			} catch (java.io.IOException e) {
 				return curPos;
 			}
+		}
+	}
+
+	private static final boolean jjCanMove_0(int hiByte, int i1, int i2, long l1, long l2) {
+		switch (hiByte) {
+		case 0:
+			return ((jjbitVec2[i2] & l2) != 0L);
+		default:
+			if ((jjbitVec0[i1] & l1) != 0L)
+				return true;
+			return false;
 		}
 	}
 

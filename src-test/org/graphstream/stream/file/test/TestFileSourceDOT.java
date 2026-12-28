@@ -31,9 +31,16 @@
  */
 package org.graphstream.stream.file.test;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
+import java.io.IOException;
+import java.io.StringReader;
+
 import org.graphstream.graph.implementations.MultiGraph;
 import org.graphstream.stream.file.FileSourceDOT;
 import org.junit.Before;
+import org.junit.Test;
 
 public class TestFileSourceDOT extends TestFileSourceBase {
 	// Before
@@ -78,6 +85,39 @@ public class TestFileSourceDOT extends TestFileSourceBase {
 			+ "    A [ a=1, b=truc, c=true ];\n" + "    B [ aa=\"1,2,3,4\", bb=\"foo\", cc=bar ];\n"
 			+ "    C [ aaa=1.234 ];\n" + "" + "    A -- B [ id=AB ];\n" + "    B -- C [ id=BC ];\n"
 			+ "    C -- A [ id=CA ];\n" + "}\n";
+
+	/** Non-ASCII characters in quoted strings (issue #242). */
+	@Test
+	public void testUnicodeInStrings() throws IOException {
+		input.addSink(graph);
+		input.readAll(new StringReader("graph {\n"
+				+ "\"0\" [\"name\"=\"L\",\"ObjValue\"=\"\u041f\u043e\u043a\u0430 \u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u043e\"];\n"
+				+ "\"1\" [\"ObjValue\"=\"\u6f22\u5b57 \u00e9t\u00e9 \u2713\"];\n"
+				+ "\"0\" -- \"1\" [\"type\"=\"\u0442\u0440\u0430\"];\n" + "}\n"));
+		input.removeSink(graph);
+
+		assertEquals("\u041f\u043e\u043a\u0430 \u043d\u0435\u0438\u0437\u0432\u0435\u0441\u0442\u043d\u043e",
+				graph.getNode("0").getAttribute("ObjValue"));
+		assertEquals("\u6f22\u5b57 \u00e9t\u00e9 \u2713", graph.getNode("1").getAttribute("ObjValue"));
+		assertEquals(1, graph.getEdgeCount());
+		assertEquals("\u0442\u0440\u0430", graph.getEdge(0).getAttribute("type"));
+	}
+
+	/** DOT allows any non-ASCII character in unquoted identifiers. */
+	@Test
+	public void testUnicodeInIdentifiers() throws IOException {
+		input.addSink(graph);
+		input.readAll(new StringReader("graph {\n"
+				+ "\u0423\u0437\u0435\u043b1 -- caf\u00e9 [ \u0432\u0435\u0441=2 ];\n"
+				+ "caf\u00e9 -- \u6771\u4eac;\n" + "}\n"));
+		input.removeSink(graph);
+
+		assertNotNull(graph.getNode("\u0423\u0437\u0435\u043b1"));
+		assertNotNull(graph.getNode("caf\u00e9"));
+		assertNotNull(graph.getNode("\u6771\u4eac"));
+		assertEquals(2, graph.getEdgeCount());
+		assertEquals(2.0, ((Number) graph.getEdge(0).getAttribute("\u0432\u0435\u0441")).doubleValue(), 0);
+	}
 
 	@Override
 	public String anUndirectedTriangleFileName() {
