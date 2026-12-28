@@ -166,7 +166,8 @@ public class Path implements Structure {
 
 	/**
 	 * It returns the sum of the <code>characteristic</code> given value in the
-	 * Edges of the path.
+	 * Edges of the path. The value of the attribute can be any {@link Number}
+	 * (Double, Float, Integer, Long...).
 	 * 
 	 * @param characteristic
 	 *            The characteristic.
@@ -175,7 +176,7 @@ public class Path implements Structure {
 	public Double getPathWeight(String characteristic) {
 		double d = 0;
 		for (Edge l : edgePath) {
-			d += (Double) l.getAttribute(characteristic, Number.class);
+			d += l.getAttribute(characteristic, Number.class).doubleValue();
 		}
 		return d;
 	}
