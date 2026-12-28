@@ -1,0 +1,14 @@
+name: Feature request
+description: Suggest a new feature or an improvement.
+labels: [feature-request]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution (optional)

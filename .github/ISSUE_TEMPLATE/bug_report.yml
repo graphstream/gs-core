@@ -1,0 +1,38 @@
+name: Bug report
+description: Something in gs-core (or gs-algo) does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. Usage questions belong in
+        [Discussions (Q&A)](https://github.com/graphstream/gs-core/discussions/categories/q-a),
+        and viewer rendering problems in gs-ui-swing or gs-ui-javafx.
+  - type: input
+    id: version
+    attributes:
+      label: GraphStream version
+      placeholder: e.g. 2.0
+    validations:
+      required: true
+  - type: input
+    id: java
+    attributes:
+      label: Java version and OS
+      placeholder: e.g. OpenJDK 17, Ubuntu 24.04
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal example
+      description: The smallest code that reproduces the problem, and the full stack trace if there is one.
+      render: java
+    validations:
+      required: true
