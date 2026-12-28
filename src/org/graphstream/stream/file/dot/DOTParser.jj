@@ -1,4 +1,4 @@
-options { JDK_VERSION = "1.5"; STATIC = false; IGNORE_CASE = true; }
+options { JDK_VERSION = "1.5"; STATIC = false; IGNORE_CASE = true; UNICODE_INPUT = true; }
 
 PARSER_BEGIN(DOTParser)
 /*
@@ -286,7 +286,7 @@ TOKEN: {
 TOKEN: {
 	< REAL      : ( "-" | "+" )? ( <DIGIT> )+ ( "." (<DIGIT>)+ )?> 
 |	< STRING    : (("\"" (~["\""]|"\\\"")* "\"")|("'" (~["'"])* "'")) >
-|	< WORD      : [ "a"-"z", "A"-"Z", "\200"-"\377", "_" ] ( [ "a"-"z", "A"-"Z", "\200"-"\377", "_", "0"-"9" ] )* >
+|	< WORD      : [ "a"-"z", "A"-"Z", "\u0080"-"\uffff", "_" ] ( [ "a"-"z", "A"-"Z", "\u0080"-"\uffff", "_", "0"-"9" ] )* >
 }
 
 /*****************************************************************
