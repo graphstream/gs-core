@@ -38,7 +38,9 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import org.graphstream.ui.geom.Point3;
 import org.graphstream.ui.graphicGraph.stylesheet.Rule;
@@ -81,6 +83,21 @@ public class FileSinkUnstyledSVG extends FileSinkBase {
 	 */
 	protected HashMap<String, Point3> nodePos = new HashMap<String, Point3>();
 
+	/**
+	 * The edges, as {source, target} node identifiers, in insertion order. They
+	 * are drawn at the end of the output, with the final node positions.
+	 */
+	protected LinkedHashMap<String, String[]> edges = new LinkedHashMap<String, String[]>();
+
+	/** Size of the square view box the graph is scaled into. */
+	protected static final double VIEW_BOX_SIZE = 1000;
+
+	/** Space left around the graph in the view box. */
+	protected static final double PADDING = 20;
+
+	/** Transformation from graph units to the view box (see computeScale()). */
+	protected double scale = 1, offsetX, offsetY, minX, maxY;
+
 	// Construction
 
 	public FileSinkUnstyledSVG() {
@@ -94,17 +111,26 @@ public class FileSinkUnstyledSVG extends FileSinkBase {
 	@Override
 	protected void outputHeader() throws IOException {
 		out = (PrintWriter) output;
+		nodePos.clear();
+		edges.clear();
+	}
+
+	/**
+	 * The whole document is written at the end: the scale depends on the final
+	 * positions of all the nodes.
+	 */
+	@Override
+	protected void outputEndOfFile() throws IOException {
+		computeScale();
 
 		out.printf(Locale.ROOT, "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>%n");
 		out.printf(Locale.ROOT, "<svg" + " xmlns=\"http://www.w3.org/2000/svg\"" + " xmlns:svg=\"http://www.w3.org/2000/svg\""
-				+ " width=\"100%%\"" + " height=\"100%%\"" + ">%n");
+				+ " width=\"100%%\"" + " height=\"100%%\"" + " viewBox=\"0 0 %s %s\"" + ">%n",
+				(int) VIEW_BOX_SIZE, (int) VIEW_BOX_SIZE);
 
 		// Default style: without it lines have no stroke and are invisible.
 		outputStyle(null);
-	}
-
-	@Override
-	protected void outputEndOfFile() throws IOException {
+		outputEdges();
 		outputNodes();
 		out.printf(Locale.ROOT, "</svg>%n");
 	}
@@ -149,22 +175,16 @@ public class FileSinkUnstyledSVG extends FileSinkBase {
 
 	public void edgeAdded(String graphId, long timeId, String edgeId, String fromNodeId, String toNodeId,
 			boolean directed) {
-		Point3 p0 = nodePos.get(fromNodeId);
-		Point3 p1 = nodePos.get(toNodeId);
-
-		if (p0 != null && p1 != null) {
-			out.printf(Locale.ROOT, "  <g id=\"%s\">%n", edgeId);
-			out.printf(Locale.ROOT, "    <line x1=\"%f\" y1=\"%f\" x2=\"%f\" y2=\"%f\"/>%n", p0.x, p0.y, p1.x, p1.y);
-			out.printf(Locale.ROOT, "  </g>%n");
-		}
+		edges.put(edgeId, new String[] { fromNodeId, toNodeId });
 	}
 
 	public void edgeRemoved(String graphId, long timeId, String edgeId) {
-		// NOP
+		edges.remove(edgeId);
 	}
 
 	public void graphCleared(String graphId, long timeId) {
-		// NOP
+		nodePos.clear();
+		edges.clear();
 	}
 
 	public void nodeAdded(String graphId, long timeId, String nodeId) {
@@ -266,6 +286,67 @@ public class FileSinkUnstyledSVG extends FileSinkBase {
 		out.printf(Locale.ROOT, "]]></style></defs>%n");
 	}
 
+	/**
+	 * Compute the transformation from graph units to the view box: the same
+	 * scale on both axes, so that the drawing keeps the aspect ratio of the
+	 * graph, centered in the view box, with the y axis pointing up as in the
+	 * graph.
+	 */
+	protected void computeScale() {
+		double x0 = Double.POSITIVE_INFINITY, y0 = Double.POSITIVE_INFINITY;
+		double x1 = Double.NEGATIVE_INFINITY, y1 = Double.NEGATIVE_INFINITY;
+
+		for (Point3 p : nodePos.values()) {
+			x0 = Math.min(x0, p.x);
+			y0 = Math.min(y0, p.y);
+			x1 = Math.max(x1, p.x);
+			y1 = Math.max(y1, p.y);
+		}
+
+		if (x0 > x1) { // no node
+			x0 = y0 = 0;
+			x1 = y1 = 1;
+		}
+
+		// A graph reduced to a point or a line has no extent on one axis (or both).
+		double size = VIEW_BOX_SIZE - 2 * PADDING;
+		double sx = x1 > x0 ? size / (x1 - x0) : Double.POSITIVE_INFINITY;
+		double sy = y1 > y0 ? size / (y1 - y0) : Double.POSITIVE_INFINITY;
+
+		scale = Math.min(sx, sy);
+		if (Double.isInfinite(scale))
+			scale = 1;
+
+		minX = x0;
+		maxY = y1;
+		offsetX = PADDING + (size - (x1 - x0) * scale) / 2;
+		offsetY = PADDING + (size - (y1 - y0) * scale) / 2;
+	}
+
+	/** X coordinate in the view box of a graph point. */
+	protected double convertX(Point3 p) {
+		return offsetX + (p.x - minX) * scale;
+	}
+
+	/** Y coordinate in the view box of a graph point: in SVG y goes down. */
+	protected double convertY(Point3 p) {
+		return offsetY + (maxY - p.y) * scale;
+	}
+
+	protected void outputEdges() {
+		for (Map.Entry<String, String[]> e : edges.entrySet()) {
+			Point3 p0 = nodePos.get(e.getValue()[0]);
+			Point3 p1 = nodePos.get(e.getValue()[1]);
+
+			if (p0 != null && p1 != null) {
+				out.printf(Locale.ROOT, "  <g id=\"%s\">%n", e.getKey());
+				out.printf(Locale.ROOT, "    <line x1=\"%f\" y1=\"%f\" x2=\"%f\" y2=\"%f\"/>%n", convertX(p0),
+						convertY(p0), convertX(p1), convertY(p1));
+				out.printf(Locale.ROOT, "  </g>%n");
+			}
+		}
+	}
+
 	protected void outputNodes() {
 		Iterator<? extends String> keys = nodePos.keySet().iterator();
 
@@ -274,7 +355,7 @@ public class FileSinkUnstyledSVG extends FileSinkBase {
 			Point3 pos = nodePos.get(key);
 
 			out.printf(Locale.ROOT, "  <g id=\"%s\">%n", key);
-			out.printf(Locale.ROOT, "    <circle cx=\"%f\" cy=\"%f\" r=\"4\"/>%n", pos.x, pos.y);
+			out.printf(Locale.ROOT, "    <circle cx=\"%f\" cy=\"%f\" r=\"4\"/>%n", convertX(pos), convertY(pos));
 			out.printf(Locale.ROOT, "  </g>%n");
 		}
 	}

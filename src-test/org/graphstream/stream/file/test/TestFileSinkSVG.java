@@ -203,4 +203,92 @@ public class TestFileSinkSVG {
 		assertEquals(4, doc.getElementsByTagNameNS("http://www.w3.org/2000/svg", "line").getLength());
 		assertFalse("decimal comma", svg.matches("(?s).*\"-?[0-9]+,[0-9]+\".*"));
 	}
+
+	private static String unstyled(Graph g) throws Exception {
+		StringWriter w = new StringWriter();
+		new FileSinkUnstyledSVG().writeAll(g, w);
+		return w.toString();
+	}
+
+	/** Center of each node of an unstyled SVG, from its circle. */
+	private static Map<String, double[]> circleCenters(Document doc) {
+		Map<String, double[]> centers = new HashMap<>();
+		NodeList circles = doc.getElementsByTagNameNS("*", "circle");
+		for (int i = 0; i < circles.getLength(); i++) {
+			Element c = (Element) circles.item(i);
+			centers.put(((Element) c.getParentNode()).getAttribute("id"), new double[] {
+					Double.parseDouble(c.getAttribute("cx")), Double.parseDouble(c.getAttribute("cy")) });
+		}
+		return centers;
+	}
+
+	/**
+	 * The unstyled SVG is scaled into its 1000x1000 view box, with the same scale
+	 * on both axes and the y axis pointing up.
+	 */
+	@Test
+	public void testUnstyledIsScaled() throws Exception {
+		Document doc = parse(unstyled(rectangle()));
+		assertEquals("0 0 1000 1000", doc.getDocumentElement().getAttribute("viewBox"));
+
+		Map<String, double[]> c = circleCenters(doc);
+		for (double[] p : c.values()) {
+			assertTrue(p[0] >= 0 && p[0] <= 1000);
+			assertTrue(p[1] >= 0 && p[1] <= 1000);
+		}
+
+		double width = c.get("B")[0] - c.get("A")[0];
+		double height = c.get("A")[1] - c.get("D")[1];
+		assertTrue("graph scaled up, width " + width, width > 500);
+		assertEquals(2.0, width / height, 1e-6);
+		assertTrue("D above A", c.get("D")[1] < c.get("A")[1]);
+	}
+
+	/** A single node is drawn at the center of the view box. */
+	@Test
+	public void testUnstyledSingleNode() throws Exception {
+		Graph single = new SingleGraph("single");
+		single.addNode("S").setAttribute("xy", 5, 5);
+		String svg = unstyled(single);
+		assertFalse(svg.contains("NaN"));
+		assertFalse(svg.contains("Infinity"));
+		double[] s = circleCenters(parse(svg)).get("S");
+		assertEquals(500, s[0], 1e-6);
+		assertEquals(500, s[1], 1e-6);
+	}
+
+	/**
+	 * When the sink listens to a dynamic graph, edges are drawn with the final
+	 * node positions, and removed edges are not drawn.
+	 */
+	@Test
+	public void testUnstyledDynamicGraph() throws Exception {
+		Graph g = new SingleGraph("g");
+		FileSinkUnstyledSVG sink = new FileSinkUnstyledSVG();
+		StringWriter w = new StringWriter();
+		sink.begin(w);
+		g.addSink(sink);
+
+		g.addNode("A");
+		g.addNode("B");
+		g.addNode("C");
+		g.addEdge("AB", "A", "B");
+		g.addEdge("BC", "B", "C");
+		g.getNode("A").setAttribute("xy", 0, 0);
+		g.getNode("B").setAttribute("xy", 3, 1);
+		g.getNode("C").setAttribute("xy", 1, 2);
+		g.removeEdge("BC");
+
+		sink.end();
+
+		Document doc = parse(w.toString());
+		Map<String, double[]> c = circleCenters(doc);
+		NodeList lines = doc.getElementsByTagNameNS("*", "line");
+		assertEquals(1, lines.getLength());
+		Element ab = (Element) lines.item(0);
+		assertEquals(c.get("A")[0], Double.parseDouble(ab.getAttribute("x1")), 1e-3);
+		assertEquals(c.get("A")[1], Double.parseDouble(ab.getAttribute("y1")), 1e-3);
+		assertEquals(c.get("B")[0], Double.parseDouble(ab.getAttribute("x2")), 1e-3);
+		assertEquals(c.get("B")[1], Double.parseDouble(ab.getAttribute("y2")), 1e-3);
+	}
 }
