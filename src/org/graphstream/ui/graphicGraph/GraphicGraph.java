@@ -62,7 +62,9 @@ import org.graphstream.graph.NodeFactory;
 import org.graphstream.graph.implementations.AbstractElement;
 import org.graphstream.stream.AttributeSink;
 import org.graphstream.stream.ElementSink;
+import org.graphstream.stream.Replayable;
 import org.graphstream.stream.Sink;
+import org.graphstream.stream.SourceBase;
 import org.graphstream.stream.SourceBase.ElementType;
 import org.graphstream.stream.file.FileSink;
 import org.graphstream.stream.file.FileSource;
@@ -143,7 +145,7 @@ import org.graphstream.util.GraphListeners;
  * <p>
  * TODO : this graph cannot handle modification inside event listener methods !!
  */
-public class GraphicGraph extends AbstractElement implements Graph, StyleGroupListener {
+public class GraphicGraph extends AbstractElement implements Graph, StyleGroupListener, Replayable {
 
 	/**
 	 * class level logger
@@ -1364,5 +1366,47 @@ public class GraphicGraph extends AbstractElement implements Graph, StyleGroupLi
 				listeners.sendEdgeAttributeAdded(id, edge.getId(), key, edge.getAttribute(key));
 			});
 		});
+	}
+
+	/**
+	 * A controller replaying the content of this graph to the sinks registered on
+	 * the controller only, unlike {@link #replay()} which sends the events to all
+	 * the sinks of the graph.
+	 * 
+	 * @see org.graphstream.stream.Replayable#getReplayController()
+	 */
+	@Override
+	public Replayable.Controller getReplayController() {
+		return new GraphicGraphReplayController();
+	}
+
+	class GraphicGraphReplayController extends SourceBase implements Replayable.Controller {
+		GraphicGraphReplayController() {
+			super(GraphicGraph.this.getId() + "-replay");
+		}
+
+		@Override
+		public void replay() {
+			replay(sourceId);
+		}
+
+		@Override
+		public void replay(String sourceId) {
+			GraphicGraph.this.attributeKeys()
+					.forEach(key -> sendGraphAttributeAdded(sourceId, key, GraphicGraph.this.getAttribute(key)));
+
+			nodes().forEach(node -> {
+				sendNodeAdded(sourceId, node.getId());
+				node.attributeKeys()
+						.forEach(key -> sendNodeAttributeAdded(sourceId, node.getId(), key, node.getAttribute(key)));
+			});
+
+			edges().forEach(edge -> {
+				sendEdgeAdded(sourceId, edge.getId(), edge.getSourceNode().getId(), edge.getTargetNode().getId(),
+						edge.isDirected());
+				edge.attributeKeys()
+						.forEach(key -> sendEdgeAttributeAdded(sourceId, edge.getId(), key, edge.getAttribute(key)));
+			});
+		}
 	}
 }

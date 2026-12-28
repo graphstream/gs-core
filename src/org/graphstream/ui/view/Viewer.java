@@ -432,10 +432,11 @@ public abstract class Viewer {
 	public void enableAutoLayout(Layout layoutAlgorithm) {
 		synchronized (views) {
 			if (optLayout == null) {
-				// optLayout = new LayoutRunner(graph, layoutAlgorithm, true,
-				// true);
-				optLayout = new LayoutRunner(graph, layoutAlgorithm, true, false);
-				graph.replay();
+				// Replay the graph to the layout only: graph.replay() would also
+				// send it to the other sinks of the graphic graph, such as a
+				// ViewerPipe connected back to the user's graph, which already
+				// has these elements (IdAlreadyInUseException, #209).
+				optLayout = new LayoutRunner(graph, layoutAlgorithm, true, true);
 				layoutPipeIn = optLayout.newLayoutPipe();
 				layoutPipeIn.addAttributeSink(graph);
 			}
