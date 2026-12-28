@@ -38,6 +38,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
 
 import org.graphstream.ui.geom.Point3;
 import org.graphstream.ui.graphicGraph.stylesheet.Rule;
@@ -88,33 +89,24 @@ public class FileSinkUnstyledSVG extends FileSinkBase {
 
 	// Command
 
-	@Override
-	public void end() throws IOException {
-		if (out != null) {
-			out.flush();
-			out.close();
-			out = null;
-		}
-	}
-
 	// Command
 
 	@Override
 	protected void outputHeader() throws IOException {
 		out = (PrintWriter) output;
 
-		out.printf("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>%n");
-		out.printf("<svg" + " xmlns:svg=\"http://www.w3.org/2000/svg\"" + " width=\"100%%\"" + " height=\"100%%\""
-				+ ">%n");
+		out.printf(Locale.ROOT, "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>%n");
+		out.printf(Locale.ROOT, "<svg" + " xmlns=\"http://www.w3.org/2000/svg\"" + " xmlns:svg=\"http://www.w3.org/2000/svg\""
+				+ " width=\"100%%\"" + " height=\"100%%\"" + ">%n");
 
-		// TODO
-		// outputStyle( styleSheet );
+		// Default style: without it lines have no stroke and are invisible.
+		outputStyle(null);
 	}
 
 	@Override
 	protected void outputEndOfFile() throws IOException {
 		outputNodes();
-		out.printf("</svg>%n");
+		out.printf(Locale.ROOT, "</svg>%n");
 	}
 
 	public void edgeAttributeAdded(String graphId, long timeId, String edgeId, String attribute, Object value) {
@@ -161,9 +153,9 @@ public class FileSinkUnstyledSVG extends FileSinkBase {
 		Point3 p1 = nodePos.get(toNodeId);
 
 		if (p0 != null && p1 != null) {
-			out.printf("  <g id=\"%s\">%n", edgeId);
-			out.printf("    <line x1=\"%f\" y1=\"%f\" x2=\"%f\" y2=\"%f\"/>%n", p0.x, p0.y, p1.x, p1.y);
-			out.printf("  </g>%n");
+			out.printf(Locale.ROOT, "  <g id=\"%s\">%n", edgeId);
+			out.printf(Locale.ROOT, "    <line x1=\"%f\" y1=\"%f\" x2=\"%f\" y2=\"%f\"/>%n", p0.x, p0.y, p1.x, p1.y);
+			out.printf(Locale.ROOT, "  </g>%n");
 		}
 	}
 
@@ -269,9 +261,9 @@ public class FileSinkUnstyledSVG extends FileSinkBase {
 		if (style == null)
 			style = "circle { fill: grey; stroke: none; } line { stroke-width: 1; stroke: black; }";
 
-		out.printf("<defs><style type=\"text/css\"><![CDATA[%n");
-		out.printf("    %s%n", style);
-		out.printf("]]></style></defs>%n");
+		out.printf(Locale.ROOT, "<defs><style type=\"text/css\"><![CDATA[%n");
+		out.printf(Locale.ROOT, "    %s%n", style);
+		out.printf(Locale.ROOT, "]]></style></defs>%n");
 	}
 
 	protected void outputNodes() {
@@ -281,9 +273,9 @@ public class FileSinkUnstyledSVG extends FileSinkBase {
 			String key = keys.next();
 			Point3 pos = nodePos.get(key);
 
-			out.printf("  <g id=\"%s\">%n", key);
-			out.printf("    <circle cx=\"%f\" cy=\"%f\" r=\"4\"/>%n", pos.x, pos.y);
-			out.printf("  </g>%n");
+			out.printf(Locale.ROOT, "  <g id=\"%s\">%n", key);
+			out.printf(Locale.ROOT, "    <circle cx=\"%f\" cy=\"%f\" r=\"4\"/>%n", pos.x, pos.y);
+			out.printf(Locale.ROOT, "  </g>%n");
 		}
 	}
 
