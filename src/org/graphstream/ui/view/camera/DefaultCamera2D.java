@@ -414,6 +414,18 @@ public class DefaultCamera2D implements Camera {
 			return true;
 	}
 
+	/**
+	 * Minimal distance, in pixels, at which a point is considered to be on an
+	 * edge, so that thin edges can be picked.
+	 */
+	protected static final double EDGE_PICKING_TOLERANCE_PX = 3;
+
+	/**
+	 * Check if an edge contains the given point (x,y), in pixels: the point is
+	 * close enough to the segment between the two nodes of the edge (half its
+	 * width, and at least {@link #EDGE_PICKING_TOLERANCE_PX}), or in the area
+	 * around the middle of the edge (as before, e.g. for loops and curves).
+	 */
 	public boolean edgeContains(GraphicElement elt, double x, double y) {
 
 		Values size = elt.getStyle().getSize();
@@ -421,6 +433,20 @@ public class DefaultCamera2D implements Camera {
 		double h2 = w2;
 		if (size.size() > 1)
 			h2 = metrics.lengthToPx(size, 1) / 2;
+
+		if (elt instanceof GraphicEdge) {
+			GraphicEdge edge = (GraphicEdge) elt;
+
+			if (edge.from != null && edge.to != null && edge.from != edge.to) {
+				Point3 p0 = bck.transform(edge.from.getX(), edge.from.getY(), 0);
+				Point3 p1 = bck.transform(edge.to.getX(), edge.to.getY(), 0);
+				double tolerance = Math.max(w2, EDGE_PICKING_TOLERANCE_PX);
+
+				if (distanceToSegment(x, y, p0.x, p0.y, p1.x, p1.y) <= tolerance)
+					return true;
+			}
+		}
+
 		Point3 dst = bck.transform(elt.getX(), elt.getY(), 0);
 
 		double x1 = (dst.x) - w2;
@@ -438,6 +464,21 @@ public class DefaultCamera2D implements Camera {
 			return false;
 		else
 			return true;
+	}
+
+	/** Distance from (x,y) to the segment (x0,y0)-(x1,y1). */
+	protected static double distanceToSegment(double x, double y, double x0, double y0, double x1, double y1) {
+		double dx = x1 - x0;
+		double dy = y1 - y0;
+		double length2 = dx * dx + dy * dy;
+		double t = length2 == 0 ? 0 : ((x - x0) * dx + (y - y0) * dy) / length2;
+
+		t = Math.max(0, Math.min(1, t));
+
+		double px = x0 + t * dx - x;
+		double py = y0 + t * dy - y;
+
+		return Math.sqrt(px * px + py * py);
 	}
 
 	public Values getNodeOrSpriteSize(GraphicElement elt) {
