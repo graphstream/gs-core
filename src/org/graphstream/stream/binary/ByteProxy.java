@@ -298,7 +298,10 @@ public class ByteProxy extends SourceBase implements Pipe, Runnable {
 			socketChannel.configureBlocking(false);
 
 			mainChannel = socketChannel;
-			mainChannel.register(selector, SelectionKey.OP_READ + SelectionKey.OP_WRITE);
+			// Only OP_READ: events are written directly by doSend(). A socket is
+			// almost always writable, so OP_WRITE made select() return at once
+			// in a loop, using a full CPU core while idle.
+			mainChannel.register(selector, SelectionKey.OP_READ);
 			writableChannels.add(socketChannel);
 			break;
 		}
