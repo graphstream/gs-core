@@ -337,6 +337,9 @@ public class ByteProxy extends SourceBase implements Pipe, Runnable {
 		if (thread != null) {
 			Thread t = thread;
 			running.set(false);
+			// The worker may be blocked in selector.select(): wake it up so
+			// that it sees the flag, otherwise join() waits forever.
+			selector.wakeup();
 
 			t.join();
 		}
