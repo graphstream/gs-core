@@ -742,6 +742,12 @@ public abstract class AbstractGraph extends AbstractElement implements Graph, Re
 		 */
 		@Override
 		public void replay(String sourceId) {
+			// Record the replayed events in the graph's own sink time, so that
+			// they are ignored if they come back to this graph (for example
+			// through a viewer pipe), like any event the graph emitted itself.
+			sourceTime.setSourceId(sourceId);
+			sourceTime.setSinkTime(listeners.getSinkTime());
+
 			attributeKeys().forEach(key -> sendGraphAttributeAdded(sourceId, key, getAttribute(key)));
 
 			for (int i = 0; i < getNodeCount(); i++) {
