@@ -58,14 +58,29 @@ public interface Node extends Element, Iterable<Edge> {
 	Graph getGraph();
 
 	/**
-	 * Total number of relations with other nodes or this node.
+	 * Number of distinct edges incident to this node.
+	 * <p>
+	 * A loop (an edge whose two ends are this node) is counted <b>once</b>. The
+	 * returned value is therefore also the number of edges returned by
+	 * {@link #edges()}, and the valid indices for {@link #getEdge(int)} are
+	 * {@code 0} to {@code getDegree() - 1}.
+	 * </p>
+	 * <p>
+	 * Note that this differs from the degree as defined in graph theory, where
+	 * a loop counts twice (once for each of its ends). That degree can be
+	 * obtained with {@code getDegree() + getLoopCount()}.
+	 * </p>
 	 * 
-	 * @return The number of edges/relations/links.
+	 * @return The number of distinct edges incident to this node.
+	 * @see #getLoopCount()
 	 */
 	int getDegree();
 
 	/**
 	 * Number of leaving edges.
+	 * <p>
+	 * A loop is counted once.
+	 * </p>
 	 * 
 	 * @return the count of edges that only leave this node plus all undirected
 	 *         edges.
@@ -74,11 +89,31 @@ public interface Node extends Element, Iterable<Edge> {
 
 	/**
 	 * Number of entering edges.
+	 * <p>
+	 * A loop is counted once.
+	 * </p>
 	 * 
 	 * @return the count of edges that only enter this node plus all undirected
 	 *         edges.
 	 */
 	int getInDegree();
+
+	/**
+	 * Number of loops on this node, that is edges whose two ends are this node.
+	 * <p>
+	 * Each loop is counted once by {@link #getDegree()}, while graph theory
+	 * counts it twice. The degree as defined in graph theory (which satisfies
+	 * the handshake lemma: the sum of the degrees of all nodes is twice the
+	 * number of edges) is {@code getDegree() + getLoopCount()}.
+	 * </p>
+	 * 
+	 * @return The number of loops on this node.
+	 * @see #getDegree()
+	 * @since 2.1
+	 */
+	default int getLoopCount() {
+		return (int) edges().filter(Edge::isLoop).count();
+	}
 
 	/**
 	 * Retrieve an edge that leaves this node toward 'id'.
