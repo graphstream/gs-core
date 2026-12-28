@@ -36,6 +36,7 @@ package org.graphstream.graph.implementations;
 
 import java.io.IOException;
 import java.lang.reflect.Array;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -47,6 +48,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 import org.graphstream.graph.Edge;
 import org.graphstream.graph.EdgeFactory;
@@ -332,10 +334,18 @@ public class Graphs {
 			attributeLock.lock();
 
 			try {
-				s = wrappedElement.attributeKeys();
+				// spliterator() is a terminal operation: work on it rather than
+				// on the stream, which cannot be used afterwards.
+				Spliterator<String> keys = wrappedElement.attributeKeys().spliterator();
 
-				if (!s.spliterator().hasCharacteristics(Spliterator.CONCURRENT))
-					s = s.collect(Collectors.toList()).stream();
+				if (keys.hasCharacteristics(Spliterator.CONCURRENT)) {
+					s = StreamSupport.stream(keys, false);
+				} else {
+					// Copy the keys while holding the lock.
+					List<String> copy = new ArrayList<>();
+					keys.forEachRemaining(copy::add);
+					s = copy.stream();
+				}
 			} finally {
 				attributeLock.unlock();
 			}

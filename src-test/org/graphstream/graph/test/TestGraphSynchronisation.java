@@ -36,11 +36,20 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import java.io.StringWriter;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.stream.Collectors;
 
 import org.graphstream.graph.Graph;
+import org.graphstream.graph.Node;
+import org.graphstream.graph.implementations.Graphs;
 import org.graphstream.graph.implementations.AdjacencyListGraph;
 import org.graphstream.graph.implementations.MultiGraph;
 import org.graphstream.graph.implementations.SingleGraph;
+import org.graphstream.stream.file.FileSinkDGS;
 import org.junit.Test;
 
 /**
@@ -327,5 +336,32 @@ public class TestGraphSynchronisation {
 		assertNull(g1.getEdge("CA"));
 		assertNull(g2.getEdge("CA"));
 		assertNull(g3.getEdge("CA"));
+	}
+
+	/**
+	 * attributeKeys() of a synchronized element consumed its stream before
+	 * collecting it, and always threw IllegalStateException (issue #161).
+	 */
+	@Test
+	public void testSynchronizedAttributeKeys() throws Exception {
+		Graph g = Graphs.synchronizedGraph(new SingleGraph("g", false, true));
+		assertEquals(0, g.attributeKeys().count());
+
+		g.setAttribute("a", 1);
+		g.setAttribute("b", 2);
+		assertEquals(new HashSet<>(Arrays.asList("a", "b")), g.attributeKeys().collect(Collectors.toSet()));
+
+		Node n = g.addNode("A");
+		assertEquals(0, n.attributeKeys().count());
+		n.setAttribute("x", 1);
+		assertEquals(1, n.attributeKeys().count());
+		g.addNode("B");
+		g.addEdge("AB", "A", "B").setAttribute("w", 2);
+		assertEquals(1, g.getEdge("AB").attributeKeys().count());
+
+		// Writing the graph uses attributeKeys() on every element.
+		StringWriter out = new StringWriter();
+		new FileSinkDGS().writeAll(g, out);
+		assertTrue(out.toString().contains("\"x\""));
 	}
 }
