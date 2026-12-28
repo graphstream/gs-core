@@ -48,7 +48,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Stream;
 
-import static org.graphstream.ui.graphicGraph.GraphPosLengthUtils.nodePosition;
+import static org.graphstream.ui.graphicGraph.GraphPosLengthUtils.positionFromObject;
 
 /**
  * Graphical node.
@@ -153,7 +153,11 @@ public class GraphicNode extends GraphicElement implements Node {
 			} else if (c == 'x' && attribute.length() > 1 && attribute.charAt(1) == 'y'
 					&& (attribute.length() == 2 || (attribute.length() == 3 && attribute.charAt(2) == 'z'))) {
 
-				double pos[] = nodePosition(this);
+				// Apply the value that changed: re-reading the node position would
+				// give "xyz" the priority, so once the node has been moved (which
+				// sets "xyz"), later changes of "xy" would be ignored.
+				double pos[] = { x, y, z };
+				positionFromObject(newValue, pos);
 				moveFromEvent(pos[0], pos[1], pos[2]);
 			}
 		}
