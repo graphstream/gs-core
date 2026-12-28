@@ -33,6 +33,7 @@
  */
 package org.graphstream.stream.file;
 
+import java.nio.charset.StandardCharsets;
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -123,6 +124,6 @@ public class FileSourceDGS extends FileSourceParser {
 			}
 		}
 
-		return new BufferedReader(new InputStreamReader(is));
+		return new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 	}
 }

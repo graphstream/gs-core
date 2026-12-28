@@ -31,6 +31,7 @@
  */
 package org.graphstream.stream.file;
 
+import java.nio.charset.StandardCharsets;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -101,7 +102,7 @@ public abstract class FileSourceXML extends SourceBase implements FileSource, XM
 	 * @see org.graphstream.stream.file.FileSource#readAll(java.lang.String)
 	 */
 	public void readAll(String fileName) throws IOException {
-		readAll(new FileReader(fileName));
+		readAll(new FileReader(fileName, StandardCharsets.UTF_8));
 	}
 
 	/*
@@ -119,7 +120,7 @@ public abstract class FileSourceXML extends SourceBase implements FileSource, XM
 	 * @see org.graphstream.stream.file.FileSource#readAll(java.io.InputStream)
 	 */
 	public void readAll(InputStream stream) throws IOException {
-		readAll(new InputStreamReader(stream));
+		readAll(new InputStreamReader(stream, StandardCharsets.UTF_8));
 	}
 
 	/*
@@ -140,7 +141,7 @@ public abstract class FileSourceXML extends SourceBase implements FileSource, XM
 	 * @see org.graphstream.stream.file.FileSource#begin(java.lang.String)
 	 */
 	public void begin(String fileName) throws IOException {
-		begin(new FileReader(fileName));
+		begin(new FileReader(fileName, StandardCharsets.UTF_8));
 	}
 
 	/*
@@ -158,7 +159,7 @@ public abstract class FileSourceXML extends SourceBase implements FileSource, XM
 	 * @see org.graphstream.stream.file.FileSource#begin(java.io.InputStream)
 	 */
 	public void begin(InputStream stream) throws IOException {
-		begin(new InputStreamReader(stream));
+		begin(new InputStreamReader(stream, StandardCharsets.UTF_8));
 	}
 
 	/*

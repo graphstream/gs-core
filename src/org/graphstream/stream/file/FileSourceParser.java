@@ -31,6 +31,7 @@
  */
 package org.graphstream.stream.file;
 
+import java.nio.charset.StandardCharsets;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -92,7 +93,7 @@ public abstract class FileSourceParser extends SourceBase implements FileSource 
 	 * @see org.graphstream.stream.file.FileSource#readAll(java.net.URL)
 	 */
 	public void readAll(URL url) throws IOException {
-		Parser parser = factory.newParser(new InputStreamReader(url.openStream()));
+		Parser parser = factory.newParser(new InputStreamReader(url.openStream(), StandardCharsets.UTF_8));
 
 		try {
 			parser.all();
@@ -108,7 +109,7 @@ public abstract class FileSourceParser extends SourceBase implements FileSource 
 	 * @see org.graphstream.stream.file.FileSource#readAll(java.io.InputStream)
 	 */
 	public void readAll(InputStream stream) throws IOException {
-		Parser parser = factory.newParser(new InputStreamReader(stream));
+		Parser parser = factory.newParser(new InputStreamReader(stream, StandardCharsets.UTF_8));
 
 		try {
 			parser.all();
@@ -158,7 +159,7 @@ public abstract class FileSourceParser extends SourceBase implements FileSource 
 	 * @see org.graphstream.stream.file.FileSource#begin(java.net.URL)
 	 */
 	public void begin(URL url) throws IOException {
-		parser = factory.newParser(new InputStreamReader(url.openStream()));
+		parser = factory.newParser(new InputStreamReader(url.openStream(), StandardCharsets.UTF_8));
 
 		try {
 			parser.open();
@@ -173,7 +174,7 @@ public abstract class FileSourceParser extends SourceBase implements FileSource 
 	 * @see org.graphstream.stream.file.FileSource#begin(java.io.InputStream)
 	 */
 	public void begin(InputStream stream) throws IOException {
-		parser = factory.newParser(new InputStreamReader(stream));
+		parser = factory.newParser(new InputStreamReader(stream, StandardCharsets.UTF_8));
 
 		try {
 			parser.open();
@@ -229,6 +230,6 @@ public abstract class FileSourceParser extends SourceBase implements FileSource 
 	}
 
 	protected Reader createReaderForFile(String filename) throws IOException {
-		return new FileReader(filename);
+		return new FileReader(filename, StandardCharsets.UTF_8);
 	}
 }

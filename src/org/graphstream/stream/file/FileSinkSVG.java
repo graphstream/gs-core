@@ -32,6 +32,7 @@
  */
 package org.graphstream.stream.file;
 
+import java.nio.charset.StandardCharsets;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -120,7 +121,7 @@ public class FileSinkSVG implements FileSink {
 	 * java.lang.String)
 	 */
 	public void writeAll(Graph graph, String fileName) throws IOException {
-		FileWriter out = new FileWriter(fileName);
+		FileWriter out = new FileWriter(fileName, StandardCharsets.UTF_8);
 		writeAll(graph, out);
 		out.close();
 	}
@@ -133,7 +134,7 @@ public class FileSinkSVG implements FileSink {
 	 * java.io.OutputStream)
 	 */
 	public void writeAll(Graph graph, OutputStream stream) throws IOException {
-		OutputStreamWriter out = new OutputStreamWriter(stream);
+		OutputStreamWriter out = new OutputStreamWriter(stream, StandardCharsets.UTF_8);
 		writeAll(graph, out);
 	}
 

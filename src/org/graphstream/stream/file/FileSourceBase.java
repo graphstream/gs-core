@@ -35,9 +35,10 @@
  */
 package org.graphstream.stream.file;
 
+import java.nio.charset.StandardCharsets;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -276,7 +277,7 @@ public abstract class FileSourceBase extends SourceBase implements FileSource {
 	}
 
 	/**
-	 * Create a reader for by the tokenizer.
+	 * Create a reader for the tokenizer, decoding the file as UTF-8.
 	 * 
 	 * @param file
 	 *            File name to be opened.
@@ -285,18 +286,18 @@ public abstract class FileSourceBase extends SourceBase implements FileSource {
 	 *             If the given file does not exist or un readable.
 	 */
 	protected Reader createReaderFrom(String file) throws FileNotFoundException {
-		return new BufferedReader(new FileReader(file));
+		return new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8));
 	}
 
 	/**
-	 * Create a stream that can be read by the tokenizer.
+	 * Create a stream that can be read by the tokenizer, decoded as UTF-8.
 	 * 
 	 * @param stream
 	 *            Input stream to be open as a reader.
 	 * @return a reader for the tokenizer.
 	 */
 	protected Reader createReaderFrom(InputStream stream) {
-		return new BufferedReader(new InputStreamReader(stream));
+		return new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
 	}
 
 	/**

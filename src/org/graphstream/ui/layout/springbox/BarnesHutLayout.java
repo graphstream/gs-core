@@ -47,7 +47,9 @@ import org.miv.pherd.ntree.CellSpace;
 import org.miv.pherd.ntree.OctreeCellSpace;
 import org.miv.pherd.ntree.QuadtreeCellSpace;
 
+import java.nio.charset.StandardCharsets;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.PrintStream;
 import java.util.HashMap;
 import java.util.Locale;
@@ -519,7 +521,7 @@ public abstract class BarnesHutLayout extends SourceBase implements Layout, Part
 		if (outputStats) {
 			if (statsOut == null) {
 				try {
-					statsOut = new PrintStream("springBox.dat");
+					statsOut = new PrintStream(new FileOutputStream("springBox.dat"), false, StandardCharsets.UTF_8);
 					statsOut.printf("# stabilization nodeMoveCount energy energyDiff maxMoveLength avgLength area%n");
 					statsOut.flush();
 				} catch (FileNotFoundException e) {

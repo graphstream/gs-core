@@ -31,6 +31,7 @@
  */
 package org.graphstream.stream.file.dgs;
 
+import java.nio.charset.StandardCharsets;
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -549,12 +550,12 @@ public class OldFileSourceDGS extends FileSourceBase {
 			}
 		}
 
-		return new BufferedReader(new InputStreamReader(is));
+		return new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
 	}
 
 	@Override
 	protected Reader createReaderFrom(InputStream stream) {
-		return new BufferedReader(new InputStreamReader(stream));
+		return new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
 	}
 
 	@Override

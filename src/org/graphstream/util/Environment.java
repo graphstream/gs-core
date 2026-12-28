@@ -33,6 +33,7 @@
  */
 package org.graphstream.util;
 
+import java.nio.charset.StandardCharsets;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.FileNotFoundException;
@@ -609,7 +610,7 @@ public class Environment implements Cloneable {
 		BufferedReader br;
 		int count = 0;
 		try {
-			br = new BufferedReader(new FileReader(filename));
+			br = new BufferedReader(new FileReader(filename, StandardCharsets.UTF_8));
 			String str;
 			while ((str = br.readLine()) != null) {
 				count++;
@@ -654,7 +655,7 @@ public class Environment implements Cloneable {
 	 *             For any output error on the given file name.
 	 */
 	public void writeParameterFile(String fileName) throws IOException {
-		BufferedWriter bw = new BufferedWriter(new FileWriter(fileName));
+		BufferedWriter bw = new BufferedWriter(new FileWriter(fileName, StandardCharsets.UTF_8));
 		Set<String> ks = parameters.keySet();
 
 		for (String key : ks) {
@@ -700,7 +701,7 @@ public class Environment implements Cloneable {
 		BufferedReader br;
 		int count = 0;
 
-		br = new BufferedReader(new FileReader(fileName));
+		br = new BufferedReader(new FileReader(fileName, StandardCharsets.UTF_8));
 
 		String str;
 
