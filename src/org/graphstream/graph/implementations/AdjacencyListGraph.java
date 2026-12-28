@@ -243,7 +243,7 @@ public class AdjacencyListGraph extends AbstractGraph {
 
 	@Override
 	public Node getNode(int index) {
-		if (index < 0 || index > nodeCount)
+		if (index < 0 || index >= nodeCount)
 			throw new IndexOutOfBoundsException("Node " + index + " does not exist");
 		return nodeArray[index];
 	}
