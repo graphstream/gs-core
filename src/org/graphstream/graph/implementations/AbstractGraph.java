@@ -595,7 +595,7 @@ public abstract class AbstractGraph extends AbstractElement implements Graph, Re
 		}
 		// at this point edgeId is not in use and both src and dst are not null
 
-		if(src.getGraph() != this || dst.getGraph() != this) {
+		if (!contains(src) || !contains(dst)) {
 			throw new ElementNotFoundException("At least one of two nodes does not belong to the graph.");
 		}
 		edge = edgeFactory.newInstance(edgeId, src, dst, directed);
@@ -623,6 +623,22 @@ public abstract class AbstractGraph extends AbstractElement implements Graph, Re
 		return edge;
 	}
 
+	/**
+	 * True if the node is currently in this graph. A node that was removed, or
+	 * that belongs to another graph, is not: comparing {@code getGraph()} is not
+	 * enough as a removed node still references its former graph.
+	 */
+	private boolean contains(Node node) {
+		return getNode(node.getId()) == node;
+	}
+
+	/**
+	 * True if the edge is currently in this graph (see {@link #contains(Node)}).
+	 */
+	private boolean contains(Edge edge) {
+		return getEdge(edge.getId()) == edge;
+	}
+
 	// helper for removeNode_
 	private void removeAllEdges(AbstractNode node) {
 		Collection<Edge> toRemove = node.edges().collect(Collectors.toList());
@@ -646,7 +662,7 @@ public abstract class AbstractGraph extends AbstractElement implements Graph, Re
 		if (node == null) {
 			throw new NullPointerException("node reference is null");
 		}
-		if (node.getGraph() != this){
+		if (!contains(node)) {
 			throw new ElementNotFoundException( "Node \""+node.getId()+"\" does not belong to this graph");
 		}
 		
@@ -687,7 +703,7 @@ public abstract class AbstractGraph extends AbstractElement implements Graph, Re
 		AbstractNode src = (AbstractNode) edge.getSourceNode();
 		AbstractNode dst = (AbstractNode) edge.getTargetNode();
 		
-		if (src.getGraph() != this || dst.getGraph() != this){
+		if (!contains(edge)) {
 			throw new ElementNotFoundException( "Edge \""+edge.getId()+"\" does not belong to this graph");
 		}
 
