@@ -211,6 +211,14 @@
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-jar-plugin</artifactId>
 				<version>3.0.0</version>
+				<configuration>
+					<archive>
+						<manifestEntries>
+							<!-- Stable JPMS module name (same as the one derived from the jar name). -->
+							<Automatic-Module-Name>gs.core</Automatic-Module-Name>
+						</manifestEntries>
+					</archive>
+				</configuration>
 			</plugin>
 
 			<plugin>
