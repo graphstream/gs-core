@@ -368,8 +368,11 @@ public class FileSinkSVG implements FileSink {
 			out.attribute("d", getPath(e, style));
 			out.close();
 
-			if (e.hasLabel("label"))
-				writeElementText(out, (String) e.getAttribute("label"), e, style.group);
+			String label = e.hasLabel("ui.label") ? e.getLabel("ui.label").toString()
+					: e.hasLabel("label") ? e.getLabel("label").toString() : null;
+
+			if (label != null)
+				writeElementText(out, label, e, style.group);
 
 			out.close();
 		}
@@ -389,7 +392,7 @@ public class FileSinkSVG implements FileSink {
 					Node n0, n1;
 
 					n0 = ((Edge) e).getNode0();
-					n1 = ((Edge) e).getNode0();
+					n1 = ((Edge) e).getNode1();
 
 					x = viewBox.convertX((getX(n0) + getX(n1)) / 2);
 					y = viewBox.convertY((getY(n0) + getY(n1)) / 2);
@@ -719,7 +722,6 @@ public class FileSinkSVG implements FileSink {
 							x2Point = (((1-ratioPoint)*x1)+(ratioPoint*x2));
 							y2Point = (((1-ratioPoint)*y1)+(ratioPoint*y2));
 							
-							System.out.println(nodeSize+" "+sx);
 							double ratioEnd = 1-((sx+nodeSize)/distance);
 							double x2End = (((1-ratioEnd)*x1)+(ratioEnd*x2));
 							double y2End = (((1-ratioEnd)*y1)+(ratioEnd*y2));
@@ -762,7 +764,6 @@ public class FileSinkSVG implements FileSink {
 							if (style.group.getShape().equals(Shape.CUBIC_CURVE)) {
 								double rotation = 25 ;
 								
-								System.out.println(y2Point-y2);
 								if (y2Point-y2 <= 1)
 									rotation = -rotation ;
 								
@@ -785,7 +786,6 @@ public class FileSinkSVG implements FileSink {
 							concat(buffer, " Z");
 							
 
-							System.out.println("Arrow = ("+x1Prim+", "+y1Prim+") ("+x1Prim+", "+y2Prim+") ("+x2Point+", "+y2Point+")");
 
 							break;
 
@@ -906,9 +906,12 @@ public class FileSinkSVG implements FileSink {
 			this.y2 = y2;
 		}
 
+		/** Scale and offsets from graph units to the view box (see compute()). */
+		double scale = 1, offsetX, offsetY;
+
 		void compute(Graph g, StyleGroup style) {
-			x3 = y3 = Double.MAX_VALUE;
-			x4 = y4 = Double.MIN_VALUE;
+			x3 = y3 = Double.POSITIVE_INFINITY;
+			x4 = y4 = Double.NEGATIVE_INFINITY;
 
 			g.nodes().forEach(n -> {
 				x3 = Math.min(x3, getX(n));
@@ -918,16 +921,36 @@ public class FileSinkSVG implements FileSink {
 				y4 = Math.max(y4, getY(n));
 			});
 
+			if (x3 > x4) { // no node
+				x3 = y3 = 0;
+				x4 = y4 = 1;
+			}
+
 			Values v = style.getPadding();
 
 			if (v.getValueCount() > 0) {
 				padding[0] = v.get(0);
 				padding[1] = v.getValueCount() > 1 ? v.get(1) : v.get(0);
 			}
+
+			// Same scale on both axes, so that the drawing keeps the aspect ratio
+			// of the graph, and centered in the view box. A graph reduced to a
+			// point or a line has no extent on one axis (or both).
+			double width = x2 - x1 - 2 * padding[0];
+			double height = y2 - y1 - 2 * padding[1];
+			double sx = x4 > x3 ? width / (x4 - x3) : Double.POSITIVE_INFINITY;
+			double sy = y4 > y3 ? height / (y4 - y3) : Double.POSITIVE_INFINITY;
+
+			scale = Math.min(sx, sy);
+			if (Double.isInfinite(scale))
+				scale = 1;
+
+			offsetX = x1 + padding[0] + (width - (x4 - x3) * scale) / 2;
+			offsetY = y1 + padding[1] + (height - (y4 - y3) * scale) / 2;
 		}
 
 		double convertX(double x) {
-			return (x2 - x1 - 2 * padding[0]) * (x - x3) / (x4 - x3) + x1 + padding[0];
+			return offsetX + (x - x3) * scale;
 		}
 
 		double convertX(Node n) {
@@ -935,7 +958,8 @@ public class FileSinkSVG implements FileSink {
 		}
 
 		double convertY(double y) {
-			return (y2 - y1 - 2 * padding[1]) * (y - y3) / (y4 - y3) + y1 + padding[1];
+			// In the graph y goes up, in SVG it goes down.
+			return offsetY + (y4 - y) * scale;
 		}
 
 		double convertY(Node n) {
