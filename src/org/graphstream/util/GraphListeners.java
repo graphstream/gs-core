@@ -68,6 +68,18 @@ public class GraphListeners extends SourceBase implements Pipe {
 		return sourceTime.newEvent();
 	}
 
+	/**
+	 * The record of the events already known by the graph. An event whose
+	 * source id and time id are recorded here is ignored when it comes back to
+	 * the graph.
+	 * 
+	 * @return The sink time of the graph.
+	 * @since 2.1
+	 */
+	public SinkTime getSinkTime() {
+		return sinkTime;
+	}
+
 	public void sendAttributeChangedEvent(String eltId, ElementType eltType, String attribute,
 			AttributeChangeEvent event, Object oldValue, Object newValue) {
 		//

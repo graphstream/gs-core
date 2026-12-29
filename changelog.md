@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+### Added
+
+- `GraphListeners.getSinkTime()`, the record of the events already known by a graph.
+
+### Changed
+
+- A graph now ignores the events of its own replay when they come back to it
+  (`Replayable.Controller.replay()` on an `AbstractGraph`), as it already did
+  for the events it emits itself. Before, these events were applied again: in
+  strict mode this threw `IdAlreadyInUseException` (for example with a viewer in
+  `GRAPH_IN_ANOTHER_THREAD` mode whose `ViewerPipe` was created before the
+  viewer received the graph); in non-strict mode the attributes were set again
+  and `attributeChanged` events were sent again to the graph's sinks. If you
+  call `replay(String sourceId)` with your own source id, do not reuse that id
+  for another source that sends events to the replayed graph.
+
 ## [2.0.0-beta] - 2019-11
 
 ### Added
