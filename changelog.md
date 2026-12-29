@@ -53,6 +53,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   directed and undirected edges (#145).
 - The DOT parser rejected non-ASCII characters (#242).
 - Reading GraphML threw `NumberFormatException` on element text (#363).
+- Edges disappeared when zooming in, as soon as both their nodes were out of
+  the view (#216).
+- `Sprite.attributeKeys()` and `Sprite.getAttributeMap()` threw
+  "not implemented" (#333).
 
 ## [2.0.0-beta] - 2019-11
 
