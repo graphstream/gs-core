@@ -7,12 +7,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
-### Added
-
-- `GraphListeners.getSinkTime()`, the record of the events already known by a graph.
-
 ### Changed
 
+- **Java 11 or later is required** (GraphStream 2.0 runs on Java 8).
+- **Files are read and written in UTF-8**, whatever the default charset of
+  the JVM (file sources and sinks, style sheets). To use another encoding,
+  pass your own `Reader` or `Writer` to the source or sink.
+- `addEdge()`, `removeNode()` and `removeEdge()` throw
+  `ElementNotFoundException` when given a node or edge that was already
+  removed from the graph (#245, #109).
 - A graph now ignores the events of its own replay when they come back to it
   (`Replayable.Controller.replay()` on an `AbstractGraph`), as it already did
   for the events it emits itself. Before, these events were applied again: in
@@ -22,6 +25,34 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   and `attributeChanged` events were sent again to the graph's sinks. If you
   call `replay(String sourceId)` with your own source id, do not reuse that id
   for another source that sends events to the replayed graph.
+- `Node.getDegree()` is documented: a loop counts once (#379).
+
+### Added
+
+- `Node.getLoopCount()`: the degree as defined in graph theory, where a loop
+  counts twice, is `getDegree() + getLoopCount()` (#379).
+- `Automatic-Module-Name: gs.core` in the jar manifest, for use with the Java
+  module system.
+- `GraphListeners.getSinkTime()`, the record of the events already known by a graph.
+
+### Fixed
+
+- SVG export: the drawing was upside down and stretched, and
+  `FileSinkUnstyledSVG` wrote an incomplete file (#378).
+- Edges can be picked with the mouse anywhere along them, not only at their
+  middle (#355).
+- `Viewer.enableAutoLayout()` called a second time threw
+  `IdAlreadyInUseException` (#209).
+- Closing a view that was never shown threw `NullPointerException` (#150).
+- Setting `xy` on a node that had been moved with the mouse had no effect
+  (gs-ui-swing#20).
+- `attributeKeys()` always failed on a graph made with
+  `Graphs.synchronizedGraph()` (#161).
+- `ByteProxy.stop()` never returned, and an idle client used a full CPU core.
+- `FileSinkGEXF` lost the direction of directed edges in graphs that mix
+  directed and undirected edges (#145).
+- The DOT parser rejected non-ASCII characters (#242).
+- Reading GraphML threw `NumberFormatException` on element text (#363).
 
 ## [2.0.0-beta] - 2019-11
 
