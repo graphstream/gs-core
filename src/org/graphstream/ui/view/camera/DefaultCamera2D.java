@@ -1032,8 +1032,63 @@ public class DefaultCamera2D implements Camera {
 			boolean node0Invis = nodeInvisible.contains(edge.getNode0().getId());
 			boolean node1Invis = nodeInvisible.contains(edge.getNode1().getId());
 
-			return !(node0Invis && node1Invis);
+			if (!(node0Invis && node1Invis))
+				return true;
+
+			// Both nodes are out of the view (or hidden): the edge may still
+			// cross the view, for example when zooming in (issue #216).
+			GraphicNode n0 = (GraphicNode) edge.getNode0();
+			GraphicNode n1 = (GraphicNode) edge.getNode1();
+
+			if (n0.hidden || n1.hidden)
+				return false;
+
+			return isSegmentInViewport(edge, n0, n1);
 		}
+	}
+
+	/**
+	 * Does the straight segment between the two nodes of an edge cross the view
+	 * port, enlarged by half the width of the edge?
+	 */
+	protected boolean isSegmentInViewport(GraphicEdge edge, GraphicNode n0, GraphicNode n1) {
+		Point3 p0 = bck.transform(new Point3(n0.getX(), n0.getY(), 0));
+		Point3 p1 = bck.transform(new Point3(n1.getX(), n1.getY(), 0));
+		double margin = metrics.lengthToPx(edge.getStyle().getSize(), 0) / 2 + 1;
+		double xmin = metrics.viewport[0] - margin;
+		double ymin = metrics.viewport[1] - margin;
+		double xmax = metrics.viewport[0] + metrics.viewport[2] + margin;
+		double ymax = metrics.viewport[1] + metrics.viewport[3] + margin;
+
+		// Liang-Barsky clipping of the segment p0 + t (p1 - p0), t in [0, 1].
+		double dx = p1.x - p0.x;
+		double dy = p1.y - p0.y;
+		double[] p = { -dx, dx, -dy, dy };
+		double[] q = { p0.x - xmin, xmax - p0.x, p0.y - ymin, ymax - p0.y };
+		double t0 = 0, t1 = 1;
+
+		for (int i = 0; i < 4; i++) {
+			if (p[i] == 0) {
+				if (q[i] < 0)
+					return false;
+			} else {
+				double t = q[i] / p[i];
+
+				if (p[i] < 0) {
+					if (t > t1)
+						return false;
+					if (t > t0)
+						t0 = t;
+				} else {
+					if (t < t0)
+						return false;
+					if (t < t1)
+						t1 = t;
+				}
+			}
+		}
+
+		return true;
 	}
 
 	/**
