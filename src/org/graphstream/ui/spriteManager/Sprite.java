@@ -386,13 +386,29 @@ public class Sprite implements Element {
 		return (int) manager.graph.attributeKeys().filter(key -> key.startsWith(start)).count();
 	}
 
+	/**
+	 * The keys of the attributes of this sprite. The keys are copied, so the
+	 * attributes of the sprite can be changed while the stream is used. Quite
+	 * expensive operation, since all the attributes of the graph are scanned.
+	 */
 	@Override
 	public Stream<String> attributeKeys() {
-		throw new RuntimeException("not implemented");
+		String start = String.format("%s.", completeId);
+
+		return manager.graph.attributeKeys().filter(key -> key.startsWith(start))
+				.map(key -> key.substring(start.length())).collect(Collectors.toList()).stream();
 	}
 
+	/**
+	 * A copy of the attributes of this sprite. Quite expensive operation, since
+	 * all the attributes of the graph are scanned.
+	 * 
+	 * @return A new map of the attribute keys to their values.
+	 */
 	public Map<String, Object> getAttributeMap() {
-		throw new RuntimeException("not implemented");
+		Map<String, Object> map = new HashMap<>();
+		attributeKeys().forEach(key -> map.put(key, getAttribute(key)));
+		return map;
 	}
 
 	public Object getFirstAttributeOf(String... keys) {
