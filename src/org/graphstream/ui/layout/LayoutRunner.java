@@ -70,6 +70,14 @@ import java.util.logging.Logger;
  * the link with the event source and stop the thread. The runner cannot be used
  * after.
  * </p>
+ * 
+ * <p>
+ * <b>Subclassing:</b> by default the constructors start the thread before they
+ * return, so {@link #run()} may run before the constructor of a subclass has
+ * initialized its fields. A subclass should call a constructor with
+ * {@code start = false} and call {@link #start()} itself at the end of its own
+ * constructor, or after it.
+ * </p>
  */
 public class LayoutRunner extends Thread {
 
