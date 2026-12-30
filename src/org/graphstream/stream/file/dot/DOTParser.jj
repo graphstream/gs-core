@@ -360,7 +360,7 @@ private void statement():
 
 }
 {
-(LOOKAHEAD(3)
+(LOOKAHEAD(id() ( port() )? <EDGE_OP>)
 	edgeStatement()
 |	nodeStatement()
 |	attributeStatement()
@@ -420,7 +420,9 @@ private void edgeStatement():
 	HashMap<String, Object> attr = null;
 }
 {
-	id = id() { edges.add(id); }
+	// Ports (node:port:compass) are accepted and ignored, as in node
+	// statements.
+	id = id() ( port() )? { edges.add(id); }
 	edgeRHS(edges)
 	( attr = attributesList() )?
 	{ addEdges(edges, attr); }
@@ -433,7 +435,7 @@ private void edgeRHS(LinkedList<String> edges):
 }
 {
 	t = <EDGE_OP> { edges.add(t.image); }
-	i = id()      { edges.add(i); }
+	i = id() ( port() )? { edges.add(i); }
 	( edgeRHS(edges) )?
 }
 
