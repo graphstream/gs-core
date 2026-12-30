@@ -36,6 +36,7 @@ package org.graphstream.stream.file;
 
 import java.awt.Color;
 import java.lang.reflect.Array;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Locale;
 
@@ -51,6 +52,8 @@ public class FileSinkDGSUtility {
 		if (remove) {
 			return String.format(" -\"%s\"", key);
 		} else {
+			value = collectionAsArray(value);
+
 			if (value != null && value.getClass().isArray())
 				return String.format(" \"%s\":%s", key, arrayString(value));
 			else
@@ -58,7 +61,21 @@ public class FileSinkDGSUtility {
 		}
 	}
 
+	/**
+	 * Collections are written as DGS arrays, like Java arrays, instead of their
+	 * {@code toString()} (#215). They are read back as {@code Object[]}, since
+	 * DGS does not store the Java class of a value.
+	 */
+	protected static Object collectionAsArray(Object value) {
+		if (value instanceof Collection<?>)
+			return ((Collection<?>) value).toArray();
+
+		return value;
+	}
+
 	protected static String arrayString(Object value) {
+		value = collectionAsArray(value);
+
 		if (value != null && value.getClass().isArray()) {
 			StringBuilder sb = new StringBuilder();
 			sb.append("{");
