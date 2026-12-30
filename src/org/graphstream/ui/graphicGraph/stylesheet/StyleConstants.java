@@ -372,11 +372,63 @@ public class StyleConstants {
 	}
 
 	/**
+	 * Name of the system property that sets the maximum length of labels (see
+	 * {@link #setMaxLabelLength(int)}).
+	 */
+	public static final String MAX_LABEL_LENGTH_PROPERTY = "org.graphstream.ui.maxLabelLength";
+
+	/**
+	 * Default maximum length of labels.
+	 */
+	public static final int DEFAULT_MAX_LABEL_LENGTH = 128;
+
+	private static volatile int maxLabelLength = readMaxLabelLength();
+
+	private static int readMaxLabelLength() {
+		try {
+			String value = System.getProperty(MAX_LABEL_LENGTH_PROPERTY);
+
+			if (value != null)
+				return Integer.parseInt(value.trim());
+		} catch (NumberFormatException | SecurityException e) {
+			// Keep the default.
+		}
+
+		return DEFAULT_MAX_LABEL_LENGTH;
+	}
+
+	/**
+	 * Maximum number of characters of a label, see
+	 * {@link #setMaxLabelLength(int)}.
+	 * 
+	 * @return The maximum length, or a value less than or equal to zero if labels
+	 *         are not cut.
+	 */
+	public static int getMaxLabelLength() {
+		return maxLabelLength;
+	}
+
+	/**
+	 * Set the maximum number of characters of a label. Longer labels are cut and
+	 * end with "...". The default is {@value #DEFAULT_MAX_LABEL_LENGTH}; it can
+	 * also be set with the system property {@value #MAX_LABEL_LENGTH_PROPERTY}.
+	 * The new value applies to the labels set after the call.
+	 * 
+	 * @param length
+	 *            The maximum length, or zero or a negative value to never cut
+	 *            labels.
+	 * @since 2.1
+	 */
+	public static void setMaxLabelLength(int length) {
+		maxLabelLength = length;
+	}
+
+	/**
 	 * Check if the given value is an instance of CharSequence (String is) and
 	 * return it as a string. Else return null. If the input value is null, the
-	 * return value is null. If the value returned is larger than 128 characters,
-	 * this method cuts it to 128 characters. TODO: allow to set the max length of
-	 * these strings.
+	 * return value is null. If the value returned is longer than
+	 * {@link #getMaxLabelLength()} characters, this method cuts it to that length
+	 * and adds "...".
 	 * 
 	 * @param value
 	 *            The value to convert.
@@ -391,8 +443,10 @@ public class StyleConstants {
 			else
 				label = value.toString();
 
-			if (label.length() > 128)
-				label = String.format("%s...", label.substring(0, 128));
+			int max = maxLabelLength;
+
+			if (max > 0 && label.length() > max)
+				label = String.format("%s...", label.substring(0, max));
 		}
 
 		return label;
