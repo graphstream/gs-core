@@ -388,7 +388,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 	}
 
 	final private void statement() throws ParseException {
-		if (jj_2_1(3)) {
+		if (jj_2_1(2147483647)) {
 			edgeStatement();
 		} else {
 			switch ((jj_ntk == -1) ? jj_ntk() : jj_ntk) {
@@ -525,7 +525,17 @@ public class DOTParser implements Parser, DOTParserConstants {
 		String id;
 		LinkedList<String> edges = new LinkedList<String>();
 		HashMap<String, Object> attr = null;
+		// Ports (node:port:compass) are accepted and ignored, as in node
+		// statements.
 		id = id();
+		switch ((jj_ntk == -1) ? jj_ntk() : jj_ntk) {
+		case COLON:
+			port();
+			break;
+		default:
+			jj_la1[14] = jj_gen;
+			;
+		}
 		edges.add(id);
 		edgeRHS(edges);
 		switch ((jj_ntk == -1) ? jj_ntk() : jj_ntk) {
@@ -533,7 +543,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 			attr = attributesList();
 			break;
 		default:
-			jj_la1[14] = jj_gen;
+			jj_la1[15] = jj_gen;
 			;
 		}
 		addEdges(edges, attr);
@@ -545,13 +555,21 @@ public class DOTParser implements Parser, DOTParserConstants {
 		t = jj_consume_token(EDGE_OP);
 		edges.add(t.image);
 		i = id();
+		switch ((jj_ntk == -1) ? jj_ntk() : jj_ntk) {
+		case COLON:
+			port();
+			break;
+		default:
+			jj_la1[16] = jj_gen;
+			;
+		}
 		edges.add(i);
 		switch ((jj_ntk == -1) ? jj_ntk() : jj_ntk) {
 		case EDGE_OP:
 			edgeRHS(edges);
 			break;
 		default:
-			jj_la1[15] = jj_gen;
+			jj_la1[17] = jj_gen;
 			;
 		}
 	}
@@ -570,7 +588,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 			t = jj_consume_token(EDGE);
 			break;
 		default:
-			jj_la1[16] = jj_gen;
+			jj_la1[18] = jj_gen;
 			jj_consume_token(-1);
 			throw new ParseException();
 		}
@@ -593,7 +611,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 						;
 						break;
 					default:
-						jj_la1[17] = jj_gen;
+						jj_la1[19] = jj_gen;
 						break label_4;
 					}
 					jj_consume_token(COMMA);
@@ -601,7 +619,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 				}
 				break;
 			default:
-				jj_la1[18] = jj_gen;
+				jj_la1[20] = jj_gen;
 				;
 			}
 			jj_consume_token(RSQBR);
@@ -610,7 +628,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 				;
 				break;
 			default:
-				jj_la1[19] = jj_gen;
+				jj_la1[21] = jj_gen;
 				break label_3;
 			}
 		}
@@ -639,14 +657,14 @@ public class DOTParser implements Parser, DOTParserConstants {
 					val = id();
 					break;
 				default:
-					jj_la1[20] = jj_gen;
+					jj_la1[22] = jj_gen;
 					jj_consume_token(-1);
 					throw new ParseException();
 				}
 			}
 			break;
 		default:
-			jj_la1[21] = jj_gen;
+			jj_la1[23] = jj_gen;
 			;
 		}
 		attributes.put(key, val);
@@ -676,63 +694,114 @@ public class DOTParser implements Parser, DOTParserConstants {
 		}
 	}
 
-	private boolean jj_3R_6() {
+	private boolean jj_3R_8() {
+		if (jj_scan_token(REAL)) return true;
+		return false;
+	}
+
+	private boolean jj_3_1() {
+		if (jj_3R_5()) return true;
 		Token xsp;
 		xsp = jj_scanpos;
-		if (jj_3R_8()) {
-			jj_scanpos = xsp;
-			if (jj_3R_9()) {
-				jj_scanpos = xsp;
-				if (jj_3R_10())
-					return true;
-			}
+		if (jj_3R_6()) jj_scanpos = xsp;
+		if (jj_scan_token(EDGE_OP)) return true;
+		return false;
+	}
+
+	private boolean jj_3R_12() {
+		if (jj_3R_14()) return true;
+		return false;
+	}
+
+	private boolean jj_3R_7() {
+		if (jj_scan_token(STRING)) return true;
+		return false;
+	}
+
+	private boolean jj_3R_11() {
+		if (jj_3R_5()) return true;
+		Token xsp;
+		xsp = jj_scanpos;
+		if (jj_3R_13()) jj_scanpos = xsp;
+		return false;
+	}
+
+	private boolean jj_3R_10() {
+		if (jj_scan_token(COLON)) return true;
+		Token xsp;
+		xsp = jj_scanpos;
+		if (jj_3R_11()) {
+		jj_scanpos = xsp;
+		if (jj_3R_12()) return true;
 		}
 		return false;
 	}
 
 	private boolean jj_3_2() {
-		if (jj_scan_token(REAL))
-			return true;
+		if (jj_scan_token(REAL)) return true;
 		return false;
 	}
 
-	private boolean jj_3R_8() {
-		if (jj_scan_token(STRING))
-			return true;
+	private boolean jj_3R_14() {
+		Token xsp;
+		xsp = jj_scanpos;
+		if (jj_scan_token(28)) {
+		jj_scanpos = xsp;
+		if (jj_scan_token(29)) {
+		jj_scanpos = xsp;
+		if (jj_scan_token(30)) {
+		jj_scanpos = xsp;
+		if (jj_scan_token(31)) {
+		jj_scanpos = xsp;
+		if (jj_scan_token(32)) {
+		jj_scanpos = xsp;
+		if (jj_scan_token(33)) {
+		jj_scanpos = xsp;
+		if (jj_scan_token(34)) {
+		jj_scanpos = xsp;
+		if (jj_scan_token(35)) {
+		jj_scanpos = xsp;
+		if (jj_scan_token(36)) {
+		jj_scanpos = xsp;
+		if (jj_scan_token(37)) return true;
+		}
+		}
+		}
+		}
+		}
+		}
+		}
+		}
+		}
 		return false;
 	}
 
-	private boolean jj_3R_10() {
-		if (jj_scan_token(WORD))
-			return true;
-		return false;
-	}
-
-	private boolean jj_3R_7() {
-		if (jj_scan_token(EDGE_OP))
-			return true;
-		if (jj_3R_6())
-			return true;
-		return false;
-	}
-
-	private boolean jj_3R_9() {
-		if (jj_scan_token(REAL))
-			return true;
+	private boolean jj_3R_13() {
+		if (jj_scan_token(COLON)) return true;
+		if (jj_3R_14()) return true;
 		return false;
 	}
 
 	private boolean jj_3R_5() {
-		if (jj_3R_6())
-			return true;
-		if (jj_3R_7())
-			return true;
+		Token xsp;
+		xsp = jj_scanpos;
+		if (jj_3R_7()) {
+		jj_scanpos = xsp;
+		if (jj_3R_8()) {
+		jj_scanpos = xsp;
+		if (jj_3R_9()) return true;
+		}
+		}
 		return false;
 	}
 
-	private boolean jj_3_1() {
-		if (jj_3R_5())
-			return true;
+	private boolean jj_3R_9() {
+		if (jj_scan_token(WORD)) return true;
+		return false;
+	}
+
+	private boolean jj_3R_6() {
+		if (jj_3R_10()) return true;
 		return false;
 	}
 
@@ -747,7 +816,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 	private Token jj_scanpos, jj_lastpos;
 	private int jj_la;
 	private int jj_gen;
-	final private int[] jj_la1 = new int[22];
+	final private int[] jj_la1 = new int[24];
 	static private int[] jj_la1_0;
 	static private int[] jj_la1_1;
 	static {
@@ -756,14 +825,11 @@ public class DOTParser implements Parser, DOTParserConstants {
 	}
 
 	private static void jj_la1_init_0() {
-		jj_la1_0 = new int[] { 0x73a0000, 0x73a2001, 0x400000, 0x60000, 0x7000000, 0x7000000, 0x73a0000, 0x7000000,
-				0x73a0000, 0x4000, 0x400, 0xf0000000, 0x4000, 0xf7000000, 0x400, 0x800000, 0x320000, 0x8000, 0x7000000,
-				0x400, 0x7000000, 0x10000, };
+		jj_la1_0 = new int[] { 0x73a0000, 0x73a2001, 0x400000, 0x60000, 0x7000000, 0x7000000, 0x73a0000, 0x7000000, 0x73a0000, 0x4000, 0x400, 0xf0000000, 0x4000, 0xf7000000, 0x4000, 0x400, 0x4000, 0x800000, 0x320000, 0x8000, 0x7000000, 0x400, 0x7000000, 0x10000 };
 	}
 
 	private static void jj_la1_init_1() {
-		jj_la1_1 = new int[] { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3f, 0x0, 0x3f, 0x0, 0x0, 0x0,
-				0x0, 0x0, 0x0, 0x0, 0x0, };
+		jj_la1_1 = new int[] { 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x3f, 0x0, 0x3f, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0 };
 	}
 
 	final private JJCalls[] jj_2_rtns = new JJCalls[2];
@@ -786,7 +852,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 		token = new Token();
 		jj_ntk = -1;
 		jj_gen = 0;
-		for (int i = 0; i < 22; i++)
+		for (int i = 0; i < 24; i++)
 			jj_la1[i] = -1;
 		for (int i = 0; i < jj_2_rtns.length; i++)
 			jj_2_rtns[i] = new JJCalls();
@@ -808,7 +874,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 		token = new Token();
 		jj_ntk = -1;
 		jj_gen = 0;
-		for (int i = 0; i < 22; i++)
+		for (int i = 0; i < 24; i++)
 			jj_la1[i] = -1;
 		for (int i = 0; i < jj_2_rtns.length; i++)
 			jj_2_rtns[i] = new JJCalls();
@@ -821,7 +887,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 		token = new Token();
 		jj_ntk = -1;
 		jj_gen = 0;
-		for (int i = 0; i < 22; i++)
+		for (int i = 0; i < 24; i++)
 			jj_la1[i] = -1;
 		for (int i = 0; i < jj_2_rtns.length; i++)
 			jj_2_rtns[i] = new JJCalls();
@@ -834,7 +900,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 		token = new Token();
 		jj_ntk = -1;
 		jj_gen = 0;
-		for (int i = 0; i < 22; i++)
+		for (int i = 0; i < 24; i++)
 			jj_la1[i] = -1;
 		for (int i = 0; i < jj_2_rtns.length; i++)
 			jj_2_rtns[i] = new JJCalls();
@@ -846,7 +912,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 		token = new Token();
 		jj_ntk = -1;
 		jj_gen = 0;
-		for (int i = 0; i < 22; i++)
+		for (int i = 0; i < 24; i++)
 			jj_la1[i] = -1;
 		for (int i = 0; i < jj_2_rtns.length; i++)
 			jj_2_rtns[i] = new JJCalls();
@@ -858,7 +924,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 		token = new Token();
 		jj_ntk = -1;
 		jj_gen = 0;
-		for (int i = 0; i < 22; i++)
+		for (int i = 0; i < 24; i++)
 			jj_la1[i] = -1;
 		for (int i = 0; i < jj_2_rtns.length; i++)
 			jj_2_rtns[i] = new JJCalls();
@@ -996,7 +1062,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 			la1tokens[jj_kind] = true;
 			jj_kind = -1;
 		}
-		for (int i = 0; i < 22; i++) {
+		for (int i = 0; i < 24; i++) {
 			if (jj_la1[i] == jj_gen) {
 				for (int j = 0; j < 32; j++) {
 					if ((jj_la1_0[i] & (1 << j)) != 0) {

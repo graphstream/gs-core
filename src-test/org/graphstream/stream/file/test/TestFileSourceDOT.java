@@ -119,6 +119,29 @@ public class TestFileSourceDOT extends TestFileSourceBase {
 		assertEquals(2.0, ((Number) graph.getEdge(0).getAttribute("\u0432\u0435\u0441")).doubleValue(), 0);
 	}
 
+	/** Ports are allowed in edge statements, as in node statements (#327). */
+	@Test
+	public void testPortsInEdgeStatements() throws IOException {
+		input.addSink(graph);
+		input.readAll(new StringReader("digraph g {\n" //
+				+ "1:s [label=\"1\", x=0, y=5];\n" // port in a node statement
+				+ "2 [label=\"2\", x=0, y=4];\n" //
+				+ "1:s -> 2:n;\n" // compass points
+				+ "2:p1 -> 3:p2 [weight=3];\n" // named ports
+				+ "3 -> 4:e -> 5;\n" // chain
+				+ "}\n"));
+		input.removeSink(graph);
+
+		assertEquals(5, graph.getNodeCount());
+		assertEquals(4, graph.getEdgeCount());
+		assertNotNull(graph.getEdge("(1;2)"));
+		assertNotNull(graph.getEdge("(2;3)"));
+		assertNotNull(graph.getEdge("(3;4)"));
+		assertNotNull(graph.getEdge("(4;5)"));
+		assertEquals(3.0, ((Number) graph.getEdge("(2;3)").getAttribute("weight")).doubleValue(), 0);
+		assertEquals("1", graph.getNode("1").getAttribute("label"));
+	}
+
 	@Override
 	public String anUndirectedTriangleFileName() {
 		return "src-test/org/graphstream/stream/file/test/data/undirectedTriangle.dot";
