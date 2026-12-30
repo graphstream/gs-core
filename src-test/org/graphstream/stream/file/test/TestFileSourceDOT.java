@@ -142,6 +142,30 @@ public class TestFileSourceDOT extends TestFileSourceBase {
 		assertEquals("1", graph.getNode("1").getAttribute("label"));
 	}
 
+	/**
+	 * An edge that appears twice gets a new id, and the rest of the file is still
+	 * read. The second edge raised IdAlreadyInUseException in the graph, and all
+	 * the following events were lost.
+	 */
+	@Test
+	public void testDuplicateEdges() throws IOException {
+		input.addSink(graph);
+		input.readAll(new StringReader("digraph g {\n" //
+				+ "a -> b;\n" //
+				+ "a -> b [weight=2];\n" //
+				+ "b -> c;\n" //
+				+ "a -> b [weight=3];\n" //
+				+ "}\n"));
+		input.removeSink(graph);
+
+		assertEquals(3, graph.getNodeCount());
+		assertEquals(4, graph.getEdgeCount());
+		assertNotNull(graph.getEdge("(a;b)"));
+		assertNotNull(graph.getEdge("(b;c)"));
+		assertEquals(2.0, ((Number) graph.getEdge("(a;b)'").getAttribute("weight")).doubleValue(), 0);
+		assertEquals(3.0, ((Number) graph.getEdge("(a;b)''").getAttribute("weight")).doubleValue(), 0);
+	}
+
 	@Override
 	public String anUndirectedTriangleFileName() {
 		return "src-test/org/graphstream/stream/file/test/data/undirectedTriangle.dot";

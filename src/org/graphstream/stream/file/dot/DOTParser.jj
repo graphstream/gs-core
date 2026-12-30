@@ -96,6 +96,12 @@ public class DOTParser implements Parser {
 	 * IDs of added nodes.
 	 */
   	private HashSet<String> nodeAdded;
+
+	/**
+	 * Ids of the edges already sent, to give a new id to an edge that appears
+	 * several times.
+	 */
+	private HashSet<String> edgeAdded;
   	
   	/**
   	 * Create a new parser associated with a DOT source from an input stream.
@@ -128,6 +134,7 @@ public class DOTParser implements Parser {
 		globalEdgesAttributes = new HashMap<String, Object>();
 
 		nodeAdded = new HashSet<String>();
+		edgeAdded = new HashSet<String>();
 	}
 	
 	private void addNode(String nodeId, String [] port, 
@@ -197,6 +204,12 @@ public class DOTParser implements Parser {
 		}
 		
 		for (int i = 0; i < count; i++) {
+			// An edge that appears several times gets a new id ("(a;b)'"),
+			// instead of an id already used.
+			while (edgeAdded.contains(ids [i]))
+				ids [i] += "'";
+
+			edgeAdded.add(ids [i]);
 			dot.sendEdgeAdded(sourceId, ids [i], edges.get(i*2),
 				edges.get((i+1)*2), directed [i]);
 		
