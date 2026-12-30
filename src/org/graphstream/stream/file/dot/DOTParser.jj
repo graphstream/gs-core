@@ -137,6 +137,16 @@ public class DOTParser implements Parser {
 		edgeAdded = new HashSet<String>();
 	}
 	
+	private static boolean isCompassPoint(String s) {
+		switch (s) {
+		case "n": case "ne": case "e": case "se": case "s":
+		case "sw": case "w": case "nw": case "c": case "_":
+			return true;
+		default:
+			return false;
+		}
+	}
+
 	private void addNode(String nodeId, String [] port, 
 			HashMap<String, Object> attr) {
 		if (nodeAdded.contains(nodeId)) {
@@ -400,6 +410,9 @@ private String compassPoint():
 	Token pt = null;
 }
 {
+// The compass points are lexed as WORD tokens (WORD is declared first), so
+// they are read as words and checked here. The literals are kept so that the
+// token kinds do not change.
 (	pt = "n"
 | 	pt = "ne"
 | 	pt = "e"
@@ -410,8 +423,14 @@ private String compassPoint():
 | 	pt = "nw"
 | 	pt = "c"
 | 	pt = "_"
+|	pt = <WORD>
 )
-	{return pt.image;}
+	{
+		if (!isCompassPoint(pt.image))
+			throw new ParseException(String.format("%d:%d: invalid compass point '%s'",
+				pt.beginLine, pt.beginColumn, pt.image));
+		return pt.image;
+	}
 }
 
 private String [] port():
@@ -419,11 +438,17 @@ private String [] port():
 	String [] p = { null, null };
 }
 {
+	// port: ':' ID [ ':' compass_pt ] | ':' compass_pt
+	// A compass point alone is also an ID, so both forms start with an ID.
 	<COLON>
-(	p [0] = id() ( <COLON> p [1] = compassPoint() )?
-|	p [1] = compassPoint()
-)
-	{return p;}
+	p [0] = id() ( <COLON> p [1] = compassPoint() )?
+	{
+		if (p [1] == null && isCompassPoint(p [0])) {
+			p [1] = p [0];
+			p [0] = null;
+		}
+		return p;
+	}
 }
 
 private void edgeStatement():
