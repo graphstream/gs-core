@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   call `replay(String sourceId)` with your own source id, do not reuse that id
   for another source that sends events to the replayed graph.
 - `Node.getDegree()` is documented: a loop counts once (#379).
+- `FileSinkDGS` writes a `Collection` attribute as a DGS array, read back as
+  an `Object[]`. Before, it wrote the collection's `toString()`, read back as
+  a `String` (#215).
 
 ### Added
 
@@ -34,6 +37,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `Automatic-Module-Name: gs.core` in the jar manifest, for use with the Java
   module system.
 - `GraphListeners.getSinkTime()`, the record of the events already known by a graph.
+- The maximum length of labels (128 characters) can be changed with
+  `StyleConstants.setMaxLabelLength(int)` or the system property
+  `org.graphstream.ui.maxLabelLength`; zero or less removes it (#376).
 
 ### Fixed
 
@@ -57,6 +63,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   the view (#216).
 - `Sprite.attributeKeys()` and `Sprite.getAttributeMap()` threw
   "not implemented" (#333).
+- DOT parser: an edge that appeared twice in a file (`a -> b; a -> b;`) was
+  lost, with all the following events of the file. It now gets a new id,
+  `(a;b)'`.
+- DOT parser: ports are accepted in edge statements (`1:s -> 2:n`, #327) and
+  a port can have a compass point (`1:p:sw`).
 
 ## [2.0.0-beta] - 2019-11
 
