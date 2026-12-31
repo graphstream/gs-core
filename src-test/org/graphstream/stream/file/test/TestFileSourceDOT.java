@@ -166,6 +166,36 @@ public class TestFileSourceDOT extends TestFileSourceBase {
 		assertEquals(3.0, ((Number) graph.getEdge("(a;b)''").getAttribute("weight")).doubleValue(), 0);
 	}
 
+	/**
+	 * A port can have a compass point (node:port:compass). Compass points were
+	 * lexed as words and rejected after a port name.
+	 */
+	@Test
+	public void testPortWithCompassPoint() throws IOException {
+		input.addSink(graph);
+		input.readAll(new StringReader("digraph g {\n" //
+				+ "1:p:sw [label=\"one\"];\n" // node statement
+				+ "1:p:sw -> 2:q:n;\n" // edge statement
+				+ "2:_ -> 3:ne;\n" // compass point alone
+				+ "s -> e;\n" // nodes named like compass points
+				+ "}\n"));
+		input.removeSink(graph);
+
+		assertEquals(5, graph.getNodeCount());
+		assertEquals(3, graph.getEdgeCount());
+		assertEquals("one", graph.getNode("1").getAttribute("label"));
+		assertNotNull(graph.getEdge("(1;2)"));
+		assertNotNull(graph.getEdge("(2;3)"));
+		assertNotNull(graph.getEdge("(s;e)"));
+	}
+
+	/** A word that is not a compass point is rejected after a port name. */
+	@Test(expected = IOException.class)
+	public void testInvalidCompassPoint() throws IOException {
+		input.addSink(graph);
+		input.readAll(new StringReader("digraph g { 1:p:north -> 2; }"));
+	}
+
 	@Override
 	public String anUndirectedTriangleFileName() {
 		return "src-test/org/graphstream/stream/file/test/data/undirectedTriangle.dot";
