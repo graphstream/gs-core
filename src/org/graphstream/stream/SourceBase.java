@@ -61,6 +61,12 @@ import org.graphstream.stream.sync.SourceTime;
  * deferred until the first send*() method is finished. This avoid recursive
  * loops if a sink modifies the input during event handling.
  * </p>
+ *
+ * <p>
+ * If a sink throws an exception, the exception is passed on to the caller of
+ * the send*() method and the source stays usable: later events are sent
+ * normally.
+ * </p>
  */
 public abstract class SourceBase implements Source {
 	// Attribute
@@ -133,12 +139,15 @@ public abstract class SourceBase implements Source {
 	public void addAttributeSink(AttributeSink sink) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			attrSinks.add(sink);
+				attrSinks.add(sink);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new AddToListEvent<AttributeSink>(attrSinks, sink));
 		}
@@ -147,12 +156,15 @@ public abstract class SourceBase implements Source {
 	public void addElementSink(ElementSink sink) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			eltsSinks.add(sink);
+				eltsSinks.add(sink);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new AddToListEvent<ElementSink>(eltsSinks, sink));
 		}
@@ -166,12 +178,15 @@ public abstract class SourceBase implements Source {
 	public void clearElementSinks() {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			eltsSinks.clear();
+				eltsSinks.clear();
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new ClearListEvent<ElementSink>(eltsSinks));
 		}
@@ -180,12 +195,15 @@ public abstract class SourceBase implements Source {
 	public void clearAttributeSinks() {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			attrSinks.clear();
+				attrSinks.clear();
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new ClearListEvent<AttributeSink>(attrSinks));
 		}
@@ -199,12 +217,15 @@ public abstract class SourceBase implements Source {
 	public void removeAttributeSink(AttributeSink sink) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			attrSinks.remove(sink);
+				attrSinks.remove(sink);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new RemoveFromListEvent<AttributeSink>(attrSinks, sink));
 		}
@@ -213,12 +234,15 @@ public abstract class SourceBase implements Source {
 	public void removeElementSink(ElementSink sink) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			eltsSinks.remove(sink);
+				eltsSinks.remove(sink);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new RemoveFromListEvent<ElementSink>(eltsSinks, sink));
 		}
@@ -244,13 +268,16 @@ public abstract class SourceBase implements Source {
 	public void sendGraphCleared(String sourceId, long timeId) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			for (int i = 0; i < eltsSinks.size(); i++)
-				eltsSinks.get(i).graphCleared(sourceId, timeId);
+				for (int i = 0; i < eltsSinks.size(); i++)
+					eltsSinks.get(i).graphCleared(sourceId, timeId);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new BeforeGraphClearEvent(sourceId, timeId));
 		}
@@ -280,13 +307,16 @@ public abstract class SourceBase implements Source {
 	public void sendStepBegins(String sourceId, long timeId, double step) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			for (int i = 0; i < eltsSinks.size(); i++)
-				eltsSinks.get(i).stepBegins(sourceId, timeId, step);
+				for (int i = 0; i < eltsSinks.size(); i++)
+					eltsSinks.get(i).stepBegins(sourceId, timeId, step);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new StepBeginsEvent(sourceId, timeId, step));
 		}
@@ -316,13 +346,16 @@ public abstract class SourceBase implements Source {
 	public void sendNodeAdded(String sourceId, long timeId, String nodeId) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			for (int i = 0; i < eltsSinks.size(); i++)
-				eltsSinks.get(i).nodeAdded(sourceId, timeId, nodeId);
+				for (int i = 0; i < eltsSinks.size(); i++)
+					eltsSinks.get(i).nodeAdded(sourceId, timeId, nodeId);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new AfterNodeAddEvent(sourceId, timeId, nodeId));
 		}
@@ -352,13 +385,16 @@ public abstract class SourceBase implements Source {
 	public void sendNodeRemoved(String sourceId, long timeId, String nodeId) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			for (int i = 0; i < eltsSinks.size(); i++)
-				eltsSinks.get(i).nodeRemoved(sourceId, timeId, nodeId);
+				for (int i = 0; i < eltsSinks.size(); i++)
+					eltsSinks.get(i).nodeRemoved(sourceId, timeId, nodeId);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new BeforeNodeRemoveEvent(sourceId, timeId, nodeId));
 		}
@@ -401,13 +437,16 @@ public abstract class SourceBase implements Source {
 			boolean directed) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			for (int i = 0; i < eltsSinks.size(); i++)
-				eltsSinks.get(i).edgeAdded(sourceId, timeId, edgeId, fromNodeId, toNodeId, directed);
+				for (int i = 0; i < eltsSinks.size(); i++)
+					eltsSinks.get(i).edgeAdded(sourceId, timeId, edgeId, fromNodeId, toNodeId, directed);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new AfterEdgeAddEvent(sourceId, timeId, edgeId, fromNodeId, toNodeId, directed));
 		}
@@ -437,13 +476,16 @@ public abstract class SourceBase implements Source {
 	public void sendEdgeRemoved(String sourceId, long timeId, String edgeId) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			for (int i = 0; i < eltsSinks.size(); i++)
-				eltsSinks.get(i).edgeRemoved(sourceId, timeId, edgeId);
+				for (int i = 0; i < eltsSinks.size(); i++)
+					eltsSinks.get(i).edgeRemoved(sourceId, timeId, edgeId);
 
-			manageEvents();
-			eventProcessing = false;
+				manageEvents();
+			} finally {
+				eventProcessing = false;
+			}
 		} else {
 			eventQueue.add(new BeforeEdgeRemoveEvent(sourceId, timeId, edgeId));
 		}
@@ -785,45 +827,48 @@ public abstract class SourceBase implements Source {
 			String attribute, AttributeChangeEvent event, Object oldValue, Object newValue) {
 		if (!eventProcessing) {
 			eventProcessing = true;
-			manageEvents();
+			try {
+				manageEvents();
 
-			if (event == AttributeChangeEvent.ADD) {
-				if (eltType == ElementType.NODE) {
-					for (int i = 0; i < attrSinks.size(); i++)
-						attrSinks.get(i).nodeAttributeAdded(sourceId, timeId, eltId, attribute, newValue);
-				} else if (eltType == ElementType.EDGE) {
-					for (int i = 0; i < attrSinks.size(); i++)
-						attrSinks.get(i).edgeAttributeAdded(sourceId, timeId, eltId, attribute, newValue);
+				if (event == AttributeChangeEvent.ADD) {
+					if (eltType == ElementType.NODE) {
+						for (int i = 0; i < attrSinks.size(); i++)
+							attrSinks.get(i).nodeAttributeAdded(sourceId, timeId, eltId, attribute, newValue);
+					} else if (eltType == ElementType.EDGE) {
+						for (int i = 0; i < attrSinks.size(); i++)
+							attrSinks.get(i).edgeAttributeAdded(sourceId, timeId, eltId, attribute, newValue);
+					} else {
+						for (int i = 0; i < attrSinks.size(); i++)
+							attrSinks.get(i).graphAttributeAdded(sourceId, timeId, attribute, newValue);
+					}
+				} else if (event == AttributeChangeEvent.REMOVE) {
+					if (eltType == ElementType.NODE) {
+						for (int i = 0; i < attrSinks.size(); i++)
+							attrSinks.get(i).nodeAttributeRemoved(sourceId, timeId, eltId, attribute);
+					} else if (eltType == ElementType.EDGE) {
+						for (int i = 0; i < attrSinks.size(); i++)
+							attrSinks.get(i).edgeAttributeRemoved(sourceId, timeId, eltId, attribute);
+					} else {
+						for (int i = 0; i < attrSinks.size(); i++)
+							attrSinks.get(i).graphAttributeRemoved(sourceId, timeId, attribute);
+					}
 				} else {
-					for (int i = 0; i < attrSinks.size(); i++)
-						attrSinks.get(i).graphAttributeAdded(sourceId, timeId, attribute, newValue);
+					if (eltType == ElementType.NODE) {
+						for (int i = 0; i < attrSinks.size(); i++)
+							attrSinks.get(i).nodeAttributeChanged(sourceId, timeId, eltId, attribute, oldValue, newValue);
+					} else if (eltType == ElementType.EDGE) {
+						for (int i = 0; i < attrSinks.size(); i++)
+							attrSinks.get(i).edgeAttributeChanged(sourceId, timeId, eltId, attribute, oldValue, newValue);
+					} else {
+						for (int i = 0; i < attrSinks.size(); i++)
+							attrSinks.get(i).graphAttributeChanged(sourceId, timeId, attribute, oldValue, newValue);
+					}
 				}
-			} else if (event == AttributeChangeEvent.REMOVE) {
-				if (eltType == ElementType.NODE) {
-					for (int i = 0; i < attrSinks.size(); i++)
-						attrSinks.get(i).nodeAttributeRemoved(sourceId, timeId, eltId, attribute);
-				} else if (eltType == ElementType.EDGE) {
-					for (int i = 0; i < attrSinks.size(); i++)
-						attrSinks.get(i).edgeAttributeRemoved(sourceId, timeId, eltId, attribute);
-				} else {
-					for (int i = 0; i < attrSinks.size(); i++)
-						attrSinks.get(i).graphAttributeRemoved(sourceId, timeId, attribute);
-				}
-			} else {
-				if (eltType == ElementType.NODE) {
-					for (int i = 0; i < attrSinks.size(); i++)
-						attrSinks.get(i).nodeAttributeChanged(sourceId, timeId, eltId, attribute, oldValue, newValue);
-				} else if (eltType == ElementType.EDGE) {
-					for (int i = 0; i < attrSinks.size(); i++)
-						attrSinks.get(i).edgeAttributeChanged(sourceId, timeId, eltId, attribute, oldValue, newValue);
-				} else {
-					for (int i = 0; i < attrSinks.size(); i++)
-						attrSinks.get(i).graphAttributeChanged(sourceId, timeId, attribute, oldValue, newValue);
-				}
+
+				manageEvents();
+			} finally {
+				eventProcessing = false;
 			}
-
-			manageEvents();
-			eventProcessing = false;
 		} else {
 			eventQueue.add(
 					new AttributeChangedEvent(sourceId, timeId, eltId, eltType, attribute, event, oldValue, newValue));
