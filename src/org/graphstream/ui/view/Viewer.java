@@ -424,7 +424,20 @@ public abstract class Viewer {
 	/**
 	 * Launch an automatic layout process that will position nodes in the
 	 * background.
-	 * 
+	 *
+	 * <p>
+	 * Does nothing if an automatic layout is already running: call
+	 * {@link #disableAutoLayout()} first to change the layout.
+	 * </p>
+	 *
+	 * <p>
+	 * A layout keeps the nodes and edges it received, even after
+	 * {@link #disableAutoLayout()}. To pass the same layout instance again, call
+	 * its {@link Layout#clear()} method first, or the layout receives the nodes
+	 * a second time: layouts such as SpringBox then throw an exception in the
+	 * layout thread, and the nodes stop moving.
+	 * </p>
+	 *
 	 * @param layoutAlgorithm
 	 *            The algorithm to use (see Layouts.newLayoutAlgorithm() for the
 	 *            default algorithm).
