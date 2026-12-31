@@ -41,7 +41,6 @@ import java.util.LinkedList;
 
 import org.graphstream.stream.SourceBase.ElementType;
 import org.graphstream.stream.file.FileSourceDOT;
-import org.graphstream.graph.IdAlreadyInUseException;
 import org.graphstream.graph.implementations.AbstractElement.AttributeChangeEvent;
 
 import org.graphstream.util.parser.ParseException;
@@ -96,6 +95,12 @@ public class DOTParser implements Parser, DOTParserConstants {
 	private HashSet<String> nodeAdded;
 
 	/**
+	 * Ids of the edges already sent, to give a new id to an edge that appears
+	 * several times.
+	 */
+	private HashSet<String> edgeAdded;
+
+	/**
 	 * Create a new parser associated with a DOT source from an input stream.
 	 */
 	public DOTParser(FileSourceDOT dot, InputStream stream) {
@@ -126,6 +131,7 @@ public class DOTParser implements Parser, DOTParserConstants {
 		globalEdgesAttributes = new HashMap<String, Object>();
 
 		nodeAdded = new HashSet<String>();
+		edgeAdded = new HashSet<String>();
 	}
 
 	private void addNode(String nodeId, String[] port, HashMap<String, Object> attr) {
@@ -194,16 +200,13 @@ public class DOTParser implements Parser, DOTParserConstants {
 		}
 
 		for (int i = 0; i < count; i++) {
-			boolean addedEdge = false;
-			String IDtoTry = ids[i];
-			while (!addedEdge) {
-				try {
-					dot.sendEdgeAdded(sourceId, ids[i], edges.get(i * 2), edges.get((i + 1) * 2), directed[i]);
-					addedEdge = true;
-				} catch (IdAlreadyInUseException e) {
-					IDtoTry += "'";
-				}
-			}
+			// An edge that appears several times gets a new id ("(a;b)'"),
+			// instead of an id already used.
+			while (edgeAdded.contains(ids[i]))
+				ids[i] += "'";
+
+			edgeAdded.add(ids[i]);
+			dot.sendEdgeAdded(sourceId, ids[i], edges.get(i * 2), edges.get((i + 1) * 2), directed[i]);
 
 			if (attr == null) {
 				for (String key : globalEdgesAttributes.keySet())
