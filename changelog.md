@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `Viewer.enableAutoLayout()` called a second time threw
   `IdAlreadyInUseException` (#209).
 - Closing a view that was never shown threw `NullPointerException` (#150).
+- A source (graph, pipe, file source...) stopped sending events to its sinks,
+  without any message, once one of its sinks had thrown an exception.
 - Setting `xy` on a node that had been moved with the mouse had no effect
   (gs-ui-swing#20).
 - `attributeKeys()` always failed on a graph made with
